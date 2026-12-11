@@ -595,11 +595,7 @@
                 "domain": "test.example.com"
             },
             "system": {
-                "auth": {
-                    "ssh": {
-                        "event": "error: PAM: User not known to the underlying authentication module for illegal"
-                    }
-                }
+                "auth": {}
             },
             "user": {
                 "name": "test"

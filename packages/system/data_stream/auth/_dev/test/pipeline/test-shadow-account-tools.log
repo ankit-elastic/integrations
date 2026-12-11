@@ -1,0 +1,8 @@
+Nov 25 08:08:00 host-01 chage[2594800]: changed password expiry for bob
+Nov 25 08:08:01 host-01 chsh[2594801]: changed user 'bob' shell to '/bin/zsh'
+Nov 25 08:08:02 host-01 chsh[2594802]: can't change shell for 'bob'
+Nov 25 08:08:03 host-01 chfn[2594803]: changed user 'bob' information
+Nov 25 08:08:04 host-01 passwd[2594804]: password for 'bob' changed by 'root'
+Nov 25 08:08:05 host-01 passwd[2594805]: password locked for 'bob'
+Nov 25 08:08:06 host-01 passwd[2594806]: pam_unix(passwd:chauthtok): password changed for bob
+Nov 25 08:08:07 host-01 chsh[2594807]: pam_unix(chsh:auth): authentication failure; logname=bob uid=1001 euid=0 tty=pts/0 ruser= rhost=  user=bob

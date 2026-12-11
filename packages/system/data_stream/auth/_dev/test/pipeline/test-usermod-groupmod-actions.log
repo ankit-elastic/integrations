@@ -1,0 +1,16 @@
+Nov 25 08:02:46 host-01 usermod[2594357]: change user 'testuser' expiration from 'never' to '1970-01-02'
+Nov 25 08:05:00 host-01 usermod[2594600]: lock user 'testuser' password
+Nov 25 08:05:01 host-01 usermod[2594601]: unlock user 'testuser' password
+Nov 25 08:05:02 host-01 usermod[2594602]: change user 'testuser' shell from '/bin/bash' to '/sbin/nologin'
+Nov 25 08:05:03 host-01 usermod[2594603]: delete 'testuser' from group 'wheel'
+Nov 25 08:05:04 host-01 usermod[2594604]: delete 'testuser' from shadow group 'wheel'
+Nov 25 08:05:05 host-01 usermod[2594605]: add 'testuser' to group 'docker'
+Nov 25 08:05:06 host-01 usermod[2594606]: failure while writing changes to /etc/passwd
+Nov 25 08:05:07 host-01 groupmod[2594607]: group changed in /etc/group (group devs/1001, new name: developers)
+Nov 25 08:05:08 host-01 usermod[2594608]: change user 'testuser' password
+Nov 25 08:05:09 host-01 usermod[2594609]: change user name 'testuser' to 'testuser2'
+Nov 25 08:05:10 host-01 usermod[2594610]: change 'testuser' to 'testuser2' in group 'wheel'
+Nov 25 08:05:11 host-01 usermod[2594611]: change admin 'testuser' to 'testuser2' in shadow group 'wheel'
+Nov 25 08:05:12 host-01 usermod[2594612]: change user 'testuser' inactive from '-1' to '30'
+Nov 25 08:05:13 host-01 usermod[2594613]: delete 'host01$' from group 'machines'
+Nov 25 08:05:14 host-01 usermod[2594614]: pam_sss(usermod:account): Access denied for user root: 6 (Permission denied)

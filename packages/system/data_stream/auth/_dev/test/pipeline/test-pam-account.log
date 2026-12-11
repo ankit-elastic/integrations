@@ -1,0 +1,20 @@
+Nov 25 08:03:01 host-01 sshd[2594507]: pam_unix(sshd:account): account testuser has expired (account expired)
+Nov 25 08:03:02 host-01 sshd[2594508]: fatal: Access denied for user testuser by PAM account configuration [preauth]
+Nov 25 08:03:10 host-01 sshd-session[2594510]: pam_unix(sshd:account): account testuser has expired (failed to change password)
+Nov 25 08:03:20 host-01 su[2594520]: pam_unix(su-l:account): expired password for user alice (root enforced)
+Nov 25 08:03:30 host-01 login[2594530]: pam_unix(login:account): expired password for user alice (password aged)
+Nov 25 08:03:40 host-01 sshd[2594540]: pam_unix(sshd:account): password for user bob will expire in 5 days
+Nov 25 08:03:41 host-01 sshd[2594541]: pam_unix(sshd:account): password for user bob will expire in 1 day
+Nov 25 08:03:50 host-01 crond[2594550]: pam_unix(crond:account):   account   svc.app   has   expired   (account expired)  
+Nov 25 08:04:00 host-01 sshd[2594560]: pam_unix(sshd:account): account alice@example.com has expired (account expired)
+Nov 25 08:04:05 host-01 sshd[2594565]: pam_unix(sshd:account): account EXAMPLE\alice has expired (account expired)
+Nov 25 08:04:10 host-01 sshd[2594570]: pam_unix(sshd:account): could not identify user (from uid=0)
+Nov 25 08:04:15 host-01 sshd[2594575]: pam_unix(sshd:account): account bob has password changed in future
+Nov 25 08:04:20 host-01 sshd[2594580]: pam_sss(sshd:account): Access denied for user bob: 6 (Permission denied)
+Nov 25 08:04:21 host-01 sshd[2594581]: pam_sss(sshd:account): Access denied for user bob@example.com: 13 (User account has expired)
+Nov 25 08:04:22 host-01 sshd[2594582]: pam_sss(sshd:account): Access denied for user bob: 12 (Authentication token is no longer valid; new one required)
+Nov 25 08:04:23 host-01 sshd[2594583]: pam_sss(sshd:auth): received for user bob: 7 (Authentication failure)
+Nov 25 08:04:24 host-01 passwd[2594584]: pam_sss(passwd:chauthtok): Password change failed for user bob: 20 (Authentication token manipulation error)
+Nov 25 08:04:30 host-01 sshd[2594590]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.10  user=dave
+Nov 25 08:04:25 host-01 sshd[2594585]: pam_sss(sshd:account): Access denied for user bob: 27 (Authentication token expired)
+Nov 25 08:04:26 host-01 crond[2594586]: pam_sss(crond:account): Access denied for user root: 10 (User not known to the underlying authentication module)

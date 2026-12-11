@@ -1,4 +1,27 @@
 # later versions go on top
+- version: "3.6.0"
+  changes:
+    - description: 'Classify `system.auth` PAM account and access check messages with `event.category` `authentication` and `event.type` `info`. Expired accounts from pam_unix and pam_sss get `event.action` `account-expired`, access policy denials from pam_access, pam_listfile, pam_time, pam_shells, pam_securetty, and pam_sss get `access-denied`, and pam_tally2 lockouts get `account-locked`, all with `event.outcome` `failure`. Passwords that must be changed at login get `password-expired` and password expiry warnings get `password-expiring`, without an `event.outcome`, because they do not stop the login.'
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999
+    - description: 'Classify `system.auth` sshd messages that deny or restrict a login. Logins denied by the PAM account phase ("Access denied for user <user> by PAM account configuration") or by the sshd configuration ("User <user> from <address> not allowed because ...") get `event.action` `ssh_login` and `event.outcome` `failure`. Root logins refused by PermitRootLogin get `access-denied`, expired accounts and passwords reported by sshd without PAM get `account-expired` and `password-expired`, and "error: PAM: <error> for <user> from <address>" messages are classified by the PAM error. The account is stored in `user.name` and the client in `source.address`.'
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999
+    - description: 'Classify `system.auth` messages from the chage, chsh, chfn, and passwd tools as IAM user changes, with the affected account in `user.target.name`. For chsh and chfn the account also stays in `user.name`, where earlier versions stored it. Set `event.action` to `user-modified` for usermod messages and `group-modified` for groupmod messages that have no more specific action, to `password-changed` for usermod password changes, and to `group-member-removed` for usermod messages that remove a user from a group. Set `group.name` for groupmod messages.'
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999
+    - description: 'Fix `system.auth` storing the rest of the message in `user.name` for pam_unix "expired password for user <user> (...)" and "password for user <user> will expire in <n> days" messages, for pam_access messages, and for pam_sss messages that end in ": <code> (<reason>)".'
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+    - description: 'Fix `system.auth` pam_faillock handling: accounts that contain `@` are no longer cut at the `@`, the account is extracted from "User <user> is temporarily locked out" messages, and pam_faillock messages that do not report a lockout, such as "User unknown", no longer get `event.action` `account-locked`.'
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+    - description: 'Fix `system.auth` storing PAM error text in `system.auth.ssh.event` for sshd "error: PAM: <error> for illegal user <user> from <address>" messages, and setting IAM event fields on PAM messages logged by the useradd, userdel, usermod, groupadd, groupdel, and groupmod tools.'
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+    - description: 'Fix `system.auth` not extracting the account from usermod messages for account names that contain characters such as `$`.'
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
 - version: "3.5.1"
   changes:
     - description: Fix `system.auth` setting `user.name` to "PAM account configuration" for sshd "Access denied for user <account> by PAM account configuration" messages. The account is now stored in `user.name`.

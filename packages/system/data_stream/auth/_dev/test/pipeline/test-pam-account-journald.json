@@ -1,0 +1,214 @@
+{
+    "events": [
+        {
+            "@timestamp": "2026-11-25T08:03:01.000Z",
+            "user": {
+                "id": "0",
+                "group": {
+                    "id": "0"
+                }
+            },
+            "message": "pam_unix(sshd:account): account testuser has expired (account expired)",
+            "input": {
+                "type": "journald"
+            },
+            "syslog": {
+                "priority": 5,
+                "facility": 10,
+                "pid": 2594507,
+                "identifier": "sshd"
+            },
+            "process": {
+                "pid": 2594507
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "journald": {
+                "process": {
+                    "name": "sshd"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:02.000Z",
+            "user": {
+                "id": "0",
+                "group": {
+                    "id": "0"
+                }
+            },
+            "message": "fatal: Access denied for user testuser by PAM account configuration [preauth]",
+            "input": {
+                "type": "journald"
+            },
+            "syslog": {
+                "priority": 5,
+                "facility": 10,
+                "pid": 2594508,
+                "identifier": "sshd"
+            },
+            "process": {
+                "pid": 2594508
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "journald": {
+                "process": {
+                    "name": "sshd"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:20.000Z",
+            "user": {
+                "id": "0",
+                "group": {
+                    "id": "0"
+                }
+            },
+            "message": "pam_unix(sshd:account): expired password for user alice (password aged)",
+            "input": {
+                "type": "journald"
+            },
+            "syslog": {
+                "priority": 5,
+                "facility": 10,
+                "pid": 2594520,
+                "identifier": "sshd-session"
+            },
+            "process": {
+                "pid": 2594520
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "journald": {
+                "process": {
+                    "name": "sshd-session"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:02:46.000Z",
+            "user": {
+                "id": "0",
+                "group": {
+                    "id": "0"
+                }
+            },
+            "message": "change user 'testuser' expiration from 'never' to '1970-01-02'",
+            "input": {
+                "type": "journald"
+            },
+            "syslog": {
+                "priority": 5,
+                "facility": 10,
+                "pid": 2594357,
+                "identifier": "usermod"
+            },
+            "process": {
+                "pid": 2594357
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "journald": {
+                "process": {
+                    "name": "usermod"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:01.000Z",
+            "user": {
+                "id": "0",
+                "group": {
+                    "id": "0"
+                }
+            },
+            "message": "User bob from 192.0.2.30 not allowed because not listed in AllowUsers",
+            "input": {
+                "type": "journald"
+            },
+            "syslog": {
+                "priority": 5,
+                "facility": 10,
+                "pid": 2594701,
+                "identifier": "sshd-session"
+            },
+            "process": {
+                "pid": 2594701
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "journald": {
+                "process": {
+                    "name": "sshd-session"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:00.000Z",
+            "user": {
+                "id": "0",
+                "group": {
+                    "id": "0"
+                }
+            },
+            "message": "pam_access(sshd:account): access denied for user `bob' from `192.0.2.20'",
+            "input": {
+                "type": "journald"
+            },
+            "syslog": {
+                "priority": 5,
+                "facility": 10,
+                "pid": 2594600,
+                "identifier": "sshd-session"
+            },
+            "process": {
+                "pid": 2594600
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "journald": {
+                "process": {
+                    "name": "sshd-session"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:08:00.000Z",
+            "user": {
+                "id": "0",
+                "group": {
+                    "id": "0"
+                }
+            },
+            "message": "changed password expiry for bob",
+            "input": {
+                "type": "journald"
+            },
+            "syslog": {
+                "priority": 5,
+                "facility": 10,
+                "pid": 2594800,
+                "identifier": "chage"
+            },
+            "process": {
+                "pid": 2594800
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "journald": {
+                "process": {
+                    "name": "chage"
+                }
+            }
+        }
+    ]
+}

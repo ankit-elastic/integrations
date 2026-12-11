@@ -1,0 +1,758 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-11-25T08:02:46.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:02:46 host-01 usermod[2594357]: change user 'testuser' expiration from 'never' to '1970-01-02'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "change user 'testuser' expiration from 'never' to '1970-01-02'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594357
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:00.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:00 host-01 usermod[2594600]: lock user 'testuser' password",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "lock user 'testuser' password",
+            "process": {
+                "name": "usermod",
+                "pid": 2594600
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:01.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:01 host-01 usermod[2594601]: unlock user 'testuser' password",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "unlock user 'testuser' password",
+            "process": {
+                "name": "usermod",
+                "pid": 2594601
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:02.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:02 host-01 usermod[2594602]: change user 'testuser' shell from '/bin/bash' to '/sbin/nologin'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "change user 'testuser' shell from '/bin/bash' to '/sbin/nologin'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594602
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:03.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "group-member-removed",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:03 host-01 usermod[2594603]: delete 'testuser' from group 'wheel'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "group": {
+                "name": "wheel"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "delete 'testuser' from group 'wheel'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594603
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:04.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "group-member-removed",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:04 host-01 usermod[2594604]: delete 'testuser' from shadow group 'wheel'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "group": {
+                "name": "wheel"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "delete 'testuser' from shadow group 'wheel'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594604
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:05.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "group-member-added",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:05 host-01 usermod[2594605]: add 'testuser' to group 'docker'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "group": {
+                "name": "docker"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "add 'testuser' to group 'docker'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594605
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:06.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:06 host-01 usermod[2594606]: failure while writing changes to /etc/passwd",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "failure while writing changes to /etc/passwd",
+            "process": {
+                "name": "usermod",
+                "pid": 2594606
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:07.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "group-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:07 host-01 groupmod[2594607]: group changed in /etc/group (group devs/1001, new name: developers)",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "group",
+                    "change"
+                ]
+            },
+            "group": {
+                "name": "devs"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "group changed in /etc/group (group devs/1001, new name: developers)",
+            "process": {
+                "name": "groupmod",
+                "pid": 2594607
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:08.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-changed",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:08 host-01 usermod[2594608]: change user 'testuser' password",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "change user 'testuser' password",
+            "process": {
+                "name": "usermod",
+                "pid": 2594608
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:09.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:09 host-01 usermod[2594609]: change user name 'testuser' to 'testuser2'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "change user name 'testuser' to 'testuser2'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594609
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:10.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:10 host-01 usermod[2594610]: change 'testuser' to 'testuser2' in group 'wheel'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "group": {
+                "name": "wheel"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "change 'testuser' to 'testuser2' in group 'wheel'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594610
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:11.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:11 host-01 usermod[2594611]: change admin 'testuser' to 'testuser2' in shadow group 'wheel'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "group": {
+                "name": "wheel"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "change admin 'testuser' to 'testuser2' in shadow group 'wheel'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594611
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:12.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:12 host-01 usermod[2594612]: change user 'testuser' inactive from '-1' to '30'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "change user 'testuser' inactive from '-1' to '30'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594612
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "testuser"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:13.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "group-member-removed",
+                "category": [
+                    "iam"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:13 host-01 usermod[2594613]: delete 'host01$' from group 'machines'",
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
+            },
+            "group": {
+                "name": "machines"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "delete 'host01$' from group 'machines'",
+            "process": {
+                "name": "usermod",
+                "pid": 2594613
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "host01$"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "host01$"
+                }
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:14.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:14 host-01 usermod[2594614]: pam_sss(usermod:account): Access denied for user root: 6 (Permission denied)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(usermod:account): Access denied for user root: 6 (Permission denied)",
+            "process": {
+                "name": "usermod",
+                "pid": 2594614
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "root"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "root"
+            }
+        }
+    ]
+}

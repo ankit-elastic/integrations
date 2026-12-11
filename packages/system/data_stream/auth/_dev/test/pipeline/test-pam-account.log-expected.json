@@ -1,0 +1,852 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-11-25T08:03:01.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:01 host-01 sshd[2594507]: pam_unix(sshd:account): account testuser has expired (account expired)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): account testuser has expired (account expired)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594507
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "testuser"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:02.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:02 host-01 sshd[2594508]: fatal: Access denied for user testuser by PAM account configuration [preauth]",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "fatal: Access denied for user testuser by PAM account configuration [preauth]",
+            "process": {
+                "name": "sshd",
+                "pid": 2594508
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "testuser"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:10.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:10 host-01 sshd-session[2594510]: pam_unix(sshd:account): account testuser has expired (failed to change password)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): account testuser has expired (failed to change password)",
+            "process": {
+                "name": "sshd-session",
+                "pid": 2594510
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "testuser"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "testuser"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:20.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:20 host-01 su[2594520]: pam_unix(su-l:account): expired password for user alice (root enforced)",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(su-l:account): expired password for user alice (root enforced)",
+            "process": {
+                "name": "su",
+                "pid": 2594520
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "alice"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "alice"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:30.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:30 host-01 login[2594530]: pam_unix(login:account): expired password for user alice (password aged)",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(login:account): expired password for user alice (password aged)",
+            "process": {
+                "name": "login",
+                "pid": 2594530
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "alice"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "alice"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:40.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-expiring",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:40 host-01 sshd[2594540]: pam_unix(sshd:account): password for user bob will expire in 5 days",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): password for user bob will expire in 5 days",
+            "process": {
+                "name": "sshd",
+                "pid": 2594540
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:41.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-expiring",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:41 host-01 sshd[2594541]: pam_unix(sshd:account): password for user bob will expire in 1 day",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): password for user bob will expire in 1 day",
+            "process": {
+                "name": "sshd",
+                "pid": 2594541
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:03:50.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:03:50 host-01 crond[2594550]: pam_unix(crond:account):   account   svc.app   has   expired   (account expired)  ",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(crond:account):   account   svc.app   has   expired   (account expired)  ",
+            "process": {
+                "name": "crond",
+                "pid": 2594550
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "svc.app"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "svc.app"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:00.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:04:00 host-01 sshd[2594560]: pam_unix(sshd:account): account alice@example.com has expired (account expired)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): account alice@example.com has expired (account expired)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594560
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "alice@example.com"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "alice@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:05.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:04:05 host-01 sshd[2594565]: pam_unix(sshd:account): account EXAMPLE\\alice has expired (account expired)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): account EXAMPLE\\alice has expired (account expired)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594565
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "EXAMPLE\\alice"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "EXAMPLE\\alice"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:10.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:04:10 host-01 sshd[2594570]: pam_unix(sshd:account): could not identify user (from uid=0)",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): could not identify user (from uid=0)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594570
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:15.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:04:15 host-01 sshd[2594575]: pam_unix(sshd:account): account bob has password changed in future",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:account): account bob has password changed in future",
+            "process": {
+                "name": "sshd",
+                "pid": 2594575
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:20.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:04:20 host-01 sshd[2594580]: pam_sss(sshd:account): Access denied for user bob: 6 (Permission denied)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(sshd:account): Access denied for user bob: 6 (Permission denied)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594580
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:21.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:04:21 host-01 sshd[2594581]: pam_sss(sshd:account): Access denied for user bob@example.com: 13 (User account has expired)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(sshd:account): Access denied for user bob@example.com: 13 (User account has expired)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594581
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob@example.com"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:22.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:04:22 host-01 sshd[2594582]: pam_sss(sshd:account): Access denied for user bob: 12 (Authentication token is no longer valid; new one required)",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(sshd:account): Access denied for user bob: 12 (Authentication token is no longer valid; new one required)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594582
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:23.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:04:23 host-01 sshd[2594583]: pam_sss(sshd:auth): received for user bob: 7 (Authentication failure)",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(sshd:auth): received for user bob: 7 (Authentication failure)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594583
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:24.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:04:24 host-01 passwd[2594584]: pam_sss(passwd:chauthtok): Password change failed for user bob: 20 (Authentication token manipulation error)",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(passwd:chauthtok): Password change failed for user bob: 20 (Authentication token manipulation error)",
+            "process": {
+                "name": "passwd",
+                "pid": 2594584
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:30.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "authentication_failure",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:04:30 host-01 sshd[2594590]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.10  user=dave",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.0.2.10  user=dave",
+            "process": {
+                "name": "sshd",
+                "pid": 2594590
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.10"
+                ],
+                "user": [
+                    "dave"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.10",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.10"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "dave"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:25.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:04:25 host-01 sshd[2594585]: pam_sss(sshd:account): Access denied for user bob: 27 (Authentication token expired)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(sshd:account): Access denied for user bob: 27 (Authentication token expired)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594585
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:04:26.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:04:26 host-01 crond[2594586]: pam_sss(crond:account): Access denied for user root: 10 (User not known to the underlying authentication module)",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_sss(crond:account): Access denied for user root: 10 (User not known to the underlying authentication module)",
+            "process": {
+                "name": "crond",
+                "pid": 2594586
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "root"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "root"
+            }
+        }
+    ]
+}

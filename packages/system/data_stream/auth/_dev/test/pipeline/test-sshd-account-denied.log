@@ -1,0 +1,23 @@
+Nov 25 08:07:00 host-01 sshd[2594700]: User bob from 192.0.2.30 not allowed because listed in DenyUsers
+Nov 25 08:07:01 host-01 sshd-session[2594701]: User bob from 192.0.2.30 not allowed because not listed in AllowUsers
+Nov 25 08:07:02 host-01 sshd[2594702]: User bob from 192.0.2.30 not allowed because not in any group
+Nov 25 08:07:03 host-01 sshd[2594703]: User bob from 192.0.2.30 not allowed because a group is listed in DenyGroups
+Nov 25 08:07:04 host-01 sshd[2594704]: User bob from 2001:db8::30 not allowed because none of user's groups are listed in AllowGroups
+Nov 25 08:07:05 host-01 sshd[2594705]: User bob from host-03.example.com not allowed because not listed in AllowUsers
+Nov 25 08:07:06 host-01 sshd[2594706]: User bob not allowed because shell /bin/nosuch does not exist
+Nov 25 08:07:07 host-01 sshd[2594707]: User bob not allowed because account is locked
+Nov 25 08:07:08 host-01 sshd[2594708]: Account bob has expired
+Nov 25 08:07:09 host-01 sshd[2594709]: Account bob has expired (password inactive)
+Nov 25 08:07:10 host-01 sshd[2594710]: User bob password has expired (root forced)
+Nov 25 08:07:11 host-01 sshd[2594711]: ROOT LOGIN REFUSED FROM 192.0.2.30 port 51000
+Nov 25 08:07:12 host-01 sshd[2594712]: error: PAM: Authentication failure for bob from 192.0.2.30
+Nov 25 08:07:13 host-01 sshd[2594713]: error: PAM: Authentication failure for illegal user zz from 192.0.2.30
+Nov 25 08:07:14 host-01 sshd[2594714]: error: PAM: Have exhausted maximum number of retries for service for bob from 192.0.2.30
+Nov 25 08:07:15 host-01 sshd[2594715]: error: PAM: User account has expired for bob from host-03.example.com
+Nov 25 08:07:16 host-01 sshd[2594716]: error: PAM: pam_open_session(): Permission denied
+Nov 25 08:07:17 host-01 login[2594717]: User bob not allowed because account is locked
+Nov 25 08:07:18 host-01 sshd[2594718]: ROOT LOGIN REFUSED FROM 192.0.2.30 port 51001 [preauth]
+Nov 25 08:07:20 host-01 sshd[2594720]: User bob password has expired (password aged)
+Nov 25 08:07:21 host-01 sshd[2594721]: error: PAM: Permission denied for bob from 192.0.2.30
+Nov 25 08:07:22 host-01 sshd[2594722]: error: PAM: Authentication failure for bob from UNKNOWN
+Nov 25 08:07:23 host-01 sudo[2594723]:    admin : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/grep Access denied for user .* by PAM account configuration /var/log/secure

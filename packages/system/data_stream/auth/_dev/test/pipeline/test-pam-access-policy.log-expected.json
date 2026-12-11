@@ -1,0 +1,802 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-11-25T08:05:00.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:00 host-01 sshd[2594600]: pam_access(sshd:account): access denied for user `bob' from `192.0.2.20'",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_access(sshd:account): access denied for user `bob' from `192.0.2.20'",
+            "process": {
+                "name": "sshd",
+                "pid": 2594600
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.20"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.20",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.20"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:01.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:01 host-01 sshd[2594601]: pam_access(sshd:account): access denied for user `bob' from `2001:db8::20'",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_access(sshd:account): access denied for user `bob' from `2001:db8::20'",
+            "process": {
+                "name": "sshd",
+                "pid": 2594601
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "2001:db8::20"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "2001:db8::20",
+                "as": {
+                    "number": 65551,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Greenwich",
+                    "continent_name": "Europe",
+                    "country_iso_code": "GB",
+                    "country_name": "United Kingdom",
+                    "location": {
+                        "lat": 51.47687,
+                        "lon": -4.1E-4
+                    },
+                    "region_iso_code": "GB-ENG",
+                    "region_name": "England"
+                },
+                "ip": "2001:db8::20"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:02.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:02 host-01 sshd[2594602]: pam_access(sshd:account): access denied for user `bob' from `host-02.example.com'",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_access(sshd:account): access denied for user `bob' from `host-02.example.com'",
+            "process": {
+                "name": "sshd",
+                "pid": 2594602
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "host-02.example.com",
+                "domain": "host-02.example.com"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:03.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:03 host-01 login[2594603]: pam_access(login:account): access denied for user `bob' from `tty1'",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_access(login:account): access denied for user `bob' from `tty1'",
+            "process": {
+                "name": "login",
+                "pid": 2594603
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:04.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:04 host-01 crond[2594604]: pam_access(crond:account): access denied for user `alice@example.com' from `cron'",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_access(crond:account): access denied for user `alice@example.com' from `cron'",
+            "process": {
+                "name": "crond",
+                "pid": 2594604
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "alice@example.com"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "alice@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:10.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:10 host-01 sshd[2594610]: pam_listfile(sshd:auth): Refused user bob for service sshd: listed in /etc/ssh/denied_users",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_listfile(sshd:auth): Refused user bob for service sshd: listed in /etc/ssh/denied_users",
+            "process": {
+                "name": "sshd",
+                "pid": 2594610
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:11.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:11 host-01 vsftpd[2594611]: pam_listfile(vsftpd:auth): Refused user bob for service vsftpd: deny in list",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_listfile(vsftpd:auth): Refused user bob for service vsftpd: deny in list",
+            "process": {
+                "name": "vsftpd",
+                "pid": 2594611
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:20.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:20 host-01 sshd[2594620]: pam_time(sshd:account): user bob rejected",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_time(sshd:account): user bob rejected",
+            "process": {
+                "name": "sshd",
+                "pid": 2594620
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:30.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:30 host-01 sshd[2594630]: pam_shells(sshd:auth): User has an invalid shell '/bin/false'",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_shells(sshd:auth): User has an invalid shell '/bin/false'",
+            "process": {
+                "name": "sshd",
+                "pid": 2594630
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:31.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:31 host-01 login[2594631]: pam_securetty(login:auth): access denied: tty 'pts/3' is not secure !",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_securetty(login:auth): access denied: tty 'pts/3' is not secure !",
+            "process": {
+                "name": "login",
+                "pid": 2594631
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:40.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:05:40 host-01 sshd[2594640]: pam_succeed_if(sshd:account): requirement \"uid >= 1000\" not met by user \"root\"",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_succeed_if(sshd:account): requirement \"uid >= 1000\" not met by user \"root\"",
+            "process": {
+                "name": "sshd",
+                "pid": 2594640
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "root"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "root"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:50.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-locked",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:50 host-01 sshd[2594650]: pam_tally2(sshd:auth): user bob (1001) tally 4, deny 3",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_tally2(sshd:auth): user bob (1001) tally 4, deny 3",
+            "process": {
+                "name": "sshd",
+                "pid": 2594650
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:51.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:05:51 host-01 sshd[2594651]: pam_tally2(sshd:auth): user bob (1001) tally 2, deny 3",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_tally2(sshd:auth): user bob (1001) tally 2, deny 3",
+            "process": {
+                "name": "sshd",
+                "pid": 2594651
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:05:52.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-locked",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:05:52 host-01 sshd[2594652]: pam_tally2(sshd:auth): user root (0) tally 9, deny 3",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_tally2(sshd:auth): user root (0) tally 9, deny 3",
+            "process": {
+                "name": "sshd",
+                "pid": 2594652
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "root"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "root"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:06:00.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-locked",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:06:00 host-01 sshd[2594660]: pam_faillock(sshd:auth): User alice@example.com is temporarily locked out due to 3 consecutive failed login attempts",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_faillock(sshd:auth): User alice@example.com is temporarily locked out due to 3 consecutive failed login attempts",
+            "process": {
+                "name": "sshd",
+                "pid": 2594660
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "alice@example.com"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "alice@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:06:01.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-locked",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:06:01 host-01 sshd[2594661]: pam_faillock(sshd:auth): Consecutive login failures for user alice@example.com account temporarily locked",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_faillock(sshd:auth): Consecutive login failures for user alice@example.com account temporarily locked",
+            "process": {
+                "name": "sshd",
+                "pid": 2594661
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "alice@example.com"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "alice@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:06:02.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:06:02 host-01 sshd[2594662]: pam_faillock(sshd:auth): User unknown",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_faillock(sshd:auth): User unknown",
+            "process": {
+                "name": "sshd",
+                "pid": 2594662
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:06:03.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:06:03 host-01 sshd[2594663]: pam_listfile(sshd:auth): Refused user (null) for service sshd: listed in /etc/ssh/denied_users",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "pam_listfile(sshd:auth): Refused user (null) for service sshd: listed in /etc/ssh/denied_users",
+            "process": {
+                "name": "sshd",
+                "pid": 2594663
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        }
+    ]
+}

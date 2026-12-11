@@ -2546,9 +2546,18 @@
                 "version": "8.11.0"
             },
             "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
                 "kind": "event",
                 "original": "Feb 24 00:12:10 precise32 chfn[4492]: changed user 'tsg' information",
-                "timezone": "+0000"
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
             },
             "host": {
                 "hostname": "precise32"
@@ -2573,7 +2582,10 @@
                 "auth": {}
             },
             "user": {
-                "name": "tsg"
+                "name": "tsg",
+                "target": {
+                    "name": "tsg"
+                }
             }
         },
         {
@@ -4834,9 +4846,18 @@
                 "version": "8.11.0"
             },
             "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
                 "kind": "event",
                 "original": "Feb 24 09:19:55 precise32 chage[8007]: changed password expiry for mysql",
-                "timezone": "+0000"
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
             },
             "host": {
                 "hostname": "precise32"
@@ -4852,10 +4873,18 @@
             "related": {
                 "hosts": [
                     "precise32"
+                ],
+                "user": [
+                    "mysql"
                 ]
             },
             "system": {
                 "auth": {}
+            },
+            "user": {
+                "target": {
+                    "name": "mysql"
+                }
             }
         },
         {
@@ -4864,9 +4893,18 @@
                 "version": "8.11.0"
             },
             "event": {
+                "action": "user-modified",
+                "category": [
+                    "iam"
+                ],
                 "kind": "event",
                 "original": "Feb 24 09:19:55 precise32 chfn[8010]: changed user 'mysql' information",
-                "timezone": "+0000"
+                "outcome": "success",
+                "timezone": "+0000",
+                "type": [
+                    "user",
+                    "change"
+                ]
             },
             "host": {
                 "hostname": "precise32"
@@ -4891,7 +4929,10 @@
                 "auth": {}
             },
             "user": {
-                "name": "mysql"
+                "name": "mysql",
+                "target": {
+                    "name": "mysql"
+                }
             }
         },
         {

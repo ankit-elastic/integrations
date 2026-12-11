@@ -1,0 +1,1246 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-11-25T08:07:00.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:00 host-01 sshd[2594700]: User bob from 192.0.2.30 not allowed because listed in DenyUsers",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob from 192.0.2.30 not allowed because listed in DenyUsers",
+            "process": {
+                "name": "sshd",
+                "pid": 2594700
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:01.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:01 host-01 sshd-session[2594701]: User bob from 192.0.2.30 not allowed because not listed in AllowUsers",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob from 192.0.2.30 not allowed because not listed in AllowUsers",
+            "process": {
+                "name": "sshd-session",
+                "pid": 2594701
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:02.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:02 host-01 sshd[2594702]: User bob from 192.0.2.30 not allowed because not in any group",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob from 192.0.2.30 not allowed because not in any group",
+            "process": {
+                "name": "sshd",
+                "pid": 2594702
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:03.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:03 host-01 sshd[2594703]: User bob from 192.0.2.30 not allowed because a group is listed in DenyGroups",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob from 192.0.2.30 not allowed because a group is listed in DenyGroups",
+            "process": {
+                "name": "sshd",
+                "pid": 2594703
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:04.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:04 host-01 sshd[2594704]: User bob from 2001:db8::30 not allowed because none of user's groups are listed in AllowGroups",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob from 2001:db8::30 not allowed because none of user's groups are listed in AllowGroups",
+            "process": {
+                "name": "sshd",
+                "pid": 2594704
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "2001:db8::30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "2001:db8::30",
+                "as": {
+                    "number": 65551,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Greenwich",
+                    "continent_name": "Europe",
+                    "country_iso_code": "GB",
+                    "country_name": "United Kingdom",
+                    "location": {
+                        "lat": 51.47687,
+                        "lon": -4.1E-4
+                    },
+                    "region_iso_code": "GB-ENG",
+                    "region_name": "England"
+                },
+                "ip": "2001:db8::30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:05.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:05 host-01 sshd[2594705]: User bob from host-03.example.com not allowed because not listed in AllowUsers",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob from host-03.example.com not allowed because not listed in AllowUsers",
+            "process": {
+                "name": "sshd",
+                "pid": 2594705
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "host-03.example.com",
+                "domain": "host-03.example.com"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:06.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:06 host-01 sshd[2594706]: User bob not allowed because shell /bin/nosuch does not exist",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob not allowed because shell /bin/nosuch does not exist",
+            "process": {
+                "name": "sshd",
+                "pid": 2594706
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:07.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "ssh_login",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:07 host-01 sshd[2594707]: User bob not allowed because account is locked",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob not allowed because account is locked",
+            "process": {
+                "name": "sshd",
+                "pid": 2594707
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:08.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:08 host-01 sshd[2594708]: Account bob has expired",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "Account bob has expired",
+            "process": {
+                "name": "sshd",
+                "pid": 2594708
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:09.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:09 host-01 sshd[2594709]: Account bob has expired (password inactive)",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "Account bob has expired (password inactive)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594709
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:10.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:10 host-01 sshd[2594710]: User bob password has expired (root forced)",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob password has expired (root forced)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594710
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:11.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:11 host-01 sshd[2594711]: ROOT LOGIN REFUSED FROM 192.0.2.30 port 51000",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "ROOT LOGIN REFUSED FROM 192.0.2.30 port 51000",
+            "process": {
+                "name": "sshd",
+                "pid": 2594711
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "root"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "root"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:12.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:07:12 host-01 sshd[2594712]: error: PAM: Authentication failure for bob from 192.0.2.30",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "error: PAM: Authentication failure for bob from 192.0.2.30",
+            "process": {
+                "name": "sshd",
+                "pid": 2594712
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:13.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:07:13 host-01 sshd[2594713]: error: PAM: Authentication failure for illegal user zz from 192.0.2.30",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "error: PAM: Authentication failure for illegal user zz from 192.0.2.30",
+            "process": {
+                "name": "sshd",
+                "pid": 2594713
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "zz"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "zz"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:14.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:07:14 host-01 sshd[2594714]: error: PAM: Have exhausted maximum number of retries for service for bob from 192.0.2.30",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "error: PAM: Have exhausted maximum number of retries for service for bob from 192.0.2.30",
+            "process": {
+                "name": "sshd",
+                "pid": 2594714
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:15.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "account-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:15 host-01 sshd[2594715]: error: PAM: User account has expired for bob from host-03.example.com",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "error: PAM: User account has expired for bob from host-03.example.com",
+            "process": {
+                "name": "sshd",
+                "pid": 2594715
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "host-03.example.com",
+                "domain": "host-03.example.com"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:16.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:07:16 host-01 sshd[2594716]: error: PAM: pam_open_session(): Permission denied",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "error: PAM: pam_open_session(): Permission denied",
+            "process": {
+                "name": "sshd",
+                "pid": 2594716
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:17.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:07:17 host-01 login[2594717]: User bob not allowed because account is locked",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob not allowed because account is locked",
+            "process": {
+                "name": "login",
+                "pid": 2594717
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ]
+            },
+            "system": {
+                "auth": {}
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:18.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:18 host-01 sshd[2594718]: ROOT LOGIN REFUSED FROM 192.0.2.30 port 51001 [preauth]",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "ROOT LOGIN REFUSED FROM 192.0.2.30 port 51001 [preauth]",
+            "process": {
+                "name": "sshd",
+                "pid": 2594718
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "root"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "root"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:20.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "password-expired",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:20 host-01 sshd[2594720]: User bob password has expired (password aged)",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "User bob password has expired (password aged)",
+            "process": {
+                "name": "sshd",
+                "pid": 2594720
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:21.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "action": "access-denied",
+                "category": [
+                    "authentication"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:21 host-01 sshd[2594721]: error: PAM: Permission denied for bob from 192.0.2.30",
+                "outcome": "failure",
+                "timezone": "+0000",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "error: PAM: Permission denied for bob from 192.0.2.30",
+            "process": {
+                "name": "sshd",
+                "pid": 2594721
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "ip": [
+                    "192.0.2.30"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "source": {
+                "address": "192.0.2.30",
+                "as": {
+                    "number": 64500,
+                    "organization": {
+                        "name": "Documentation ASN"
+                    }
+                },
+                "geo": {
+                    "city_name": "Las Vegas",
+                    "continent_name": "North America",
+                    "country_iso_code": "US",
+                    "country_name": "United States",
+                    "location": {
+                        "lat": 36.17497,
+                        "lon": -115.13722
+                    },
+                    "region_iso_code": "US-NV",
+                    "region_name": "Nevada"
+                },
+                "ip": "192.0.2.30"
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:22.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "kind": "event",
+                "original": "Nov 25 08:07:22 host-01 sshd[2594722]: error: PAM: Authentication failure for bob from UNKNOWN",
+                "timezone": "+0000"
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "error: PAM: Authentication failure for bob from UNKNOWN",
+            "process": {
+                "name": "sshd",
+                "pid": 2594722
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "bob"
+                ]
+            },
+            "system": {
+                "auth": {}
+            },
+            "user": {
+                "name": "bob"
+            }
+        },
+        {
+            "@timestamp": "2026-11-25T08:07:23.000Z",
+            "ecs": {
+                "version": "8.11.0"
+            },
+            "event": {
+                "category": [
+                    "process"
+                ],
+                "kind": "event",
+                "original": "Nov 25 08:07:23 host-01 sudo[2594723]:    admin : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/grep Access denied for user .* by PAM account configuration /var/log/secure",
+                "timezone": "+0000",
+                "type": [
+                    "start"
+                ]
+            },
+            "host": {
+                "hostname": "host-01"
+            },
+            "input": {
+                "type": "log"
+            },
+            "message": "admin : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/grep Access denied for user .* by PAM account configuration /var/log/secure",
+            "process": {
+                "name": "sudo",
+                "pid": 2594723
+            },
+            "related": {
+                "hosts": [
+                    "host-01"
+                ],
+                "user": [
+                    "admin",
+                    "root"
+                ]
+            },
+            "system": {
+                "auth": {
+                    "sudo": {
+                        "command": "/usr/bin/grep Access denied for user .* by PAM account configuration /var/log/secure",
+                        "pwd": "/root",
+                        "tty": "pts/0",
+                        "user": "root"
+                    }
+                }
+            },
+            "user": {
+                "effective": {
+                    "name": "root"
+                },
+                "name": "admin"
+            }
+        }
+    ]
+}

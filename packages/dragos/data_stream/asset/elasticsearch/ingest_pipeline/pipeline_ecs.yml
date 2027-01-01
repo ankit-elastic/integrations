@@ -1,0 +1,123 @@
+---
+description: >-
+  Map the normalized Dragos asset to ECS: host entity fields (host.entity.*, no root
+  entity.*), event categorization, related fields and the document id.
+processors:
+  - set:
+      tag: set_event_kind
+      field: event.kind
+      value: asset
+  - append:
+      tag: append_event_category
+      field: event.category
+      value: host
+      allow_duplicates: false
+  - append:
+      tag: append_event_type
+      field: event.type
+      value: info
+      allow_duplicates: false
+
+  # Asset ids are unique per Dragos server, so the id is qualified with the
+  # host of the configured URL (without a port).
+  - set:
+      tag: set_host_id
+      field: host.id
+      value: '{{{_tmp.sitestore_host}}}/{{{dragos.asset.id}}}'
+      description: The entity id is "<SiteStore host>/<asset id>", for example sitestore.example.com/89.
+  - set:
+      tag: set_host_entity_id
+      field: host.entity.id
+      copy_from: host.id
+  - set:
+      tag: set_host_entity_name
+      field: host.entity.name
+      copy_from: host.name
+      ignore_empty_value: true
+  - append:
+      tag: append_host_entity_type
+      field: host.entity.type
+      value: host
+      allow_duplicates: false
+  - set:
+      tag: set_host_entity_sub_type
+      field: host.entity.sub_type
+      copy_from: host.type
+      ignore_empty_value: true
+  - set:
+      tag: set_host_entity_source
+      field: host.entity.source
+      value: dragos
+  - set:
+      tag: set_host_entity_last_seen_timestamp
+      field: host.entity.last_seen_timestamp
+      copy_from: '@timestamp'
+      description: Collection time of the snapshot, not the time Dragos last saw the asset.
+  - set:
+      tag: set_host_entity_lifecycle_last_activity
+      field: host.entity.lifecycle.last_activity
+      copy_from: dragos.asset.last_seen_at
+      ignore_empty_value: true
+      if: ctx.dragos?.asset?.last_seen_at != null
+
+  - fingerprint:
+      tag: fingerprint_asset_dedup
+      description: >-
+        Every run reads the whole inventory again. The document id is a hash of the
+        entity id and the UTC day of the snapshot, so repeated snapshots of one asset
+        in one backing index collapse to one document per day. This deliberately
+        includes a per-run value (the snapshot day), an exception to the usual rule of
+        fingerprinting only the record version: the asset record has no change marker,
+        and one document per asset per day keeps the entity history bounded (same
+        approach as the docusign accounts stream).
+      fields:
+        - host.id
+        - _tmp.snapshot_day
+      target_field: _id
+      ignore_missing: true
+
+  - foreach:
+      tag: foreach_host_ip_to_related_ip
+      field: host.ip
+      ignore_missing: true
+      processor:
+        append:
+          tag: append_host_ip_to_related_ip
+          field: related.ip
+          value: '{{{_ingest._value}}}'
+          allow_duplicates: false
+  - foreach:
+      tag: foreach_hostname_to_related_hosts
+      field: host.hostname
+      ignore_missing: true
+      processor:
+        append:
+          tag: append_hostname_to_related_hosts
+          field: related.hosts
+          value: '{{{_ingest._value}}}'
+          allow_duplicates: false
+  - append:
+      tag: append_host_name_to_related_hosts
+      field: related.hosts
+      value: '{{{host.name}}}'
+      allow_duplicates: false
+      if: ctx.host?.name != null
+  - append:
+      tag: append_host_id_to_related_hosts
+      field: related.hosts
+      value: '{{{host.id}}}'
+      allow_duplicates: false
+on_failure:
+  - append:
+      tag: append_pipeline_ecs_error_message
+      field: error.message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}in pipeline '{{{ _ingest.on_failure_pipeline }}}'
+        failed with message '{{{ _ingest.on_failure_message }}}'
+        (handled by pipeline '{{{ _ingest.pipeline }}}')
+  - set:
+      tag: set_pipeline_ecs_error_to_event_kind
+      field: event.kind
+      value: pipeline_error

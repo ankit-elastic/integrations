@@ -1,0 +1,17 @@
+wait_for_data_timeout: 1m
+input: cel
+service: dragos-asset-api
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  api_key_id: dGVzdC1rZXktaWQ=
+  api_key_secret: test-key-secret
+data_stream:
+  vars:
+    interval: 2s
+    batch_size: 2
+    enable_request_tracer: true
+assert:
+  # Round 1: 5 assets over 3 pages. Round 2: a fresh snapshot from page 1 with
+  # 1 new asset. Later rounds: an empty page. See
+  # _dev/deploy/docker/files/config-asset.yml.
+  hit_count: 6

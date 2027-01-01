@@ -1,0 +1,1305 @@
+# Mock of the Dragos Platform Asset Service v4 for the CEL input of the asset
+# data stream.
+#
+# POST /assets/api/v4/getAssets with HTTP Basic auth (API Key ID and API Key
+# Secret) and the JSON body
+#   {"pagination":{"pageNumber":<n>,"pageSize":2,"sorts":[{"descending":false,"field":"id"}]}}
+# The body is matched in full: page number, page size, the id sort, and no
+# other key (no selector, no limitTotalCount). A request that no rule expects
+# gets a 400, a request without the test credentials a 401.
+#
+# Request flow (test-default-config.yml: batch_size 2, interval 2s). Every
+# interval reads the whole inventory again from page 1. Rounds are told apart
+# by how often a rule has matched (.req_num, counted per rule).
+#   Round 1 (full snapshot of 5 assets):
+#     page 1 -> 1, 89    (full page, totalPages 3)
+#     page 2 -> 380, 812 (full page)
+#     page 3 -> 4217     (short page: the snapshot is done)
+#   Round 2 (fresh snapshot from page 1; the inventory now holds one new
+#   asset, so a second round is visible in the hit count):
+#     page 1 -> 18022    (short page: the snapshot is done)
+#   Later rounds:
+#     page 1 -> no assets (empty page)
+#   Expected documents: 5 + 1 = 6.
+#
+# Regression guards (each adds a marker asset, so the hit count no longer
+# matches):
+#   - page 2 requested a second time (a snapshot restarted or resumed at the
+#     wrong page): asset 999002.
+#   - pages past the end (page 4 or higher): the first two requests get the
+#     documented empty page, a third means the walk does not stop: asset
+#     999001.
+#   - page 1 with a page size other than 2: asset 999003 in every round.
+#   - page 0, a missing id sort or an extra key: 400, no documents.
+#   - a skipped page: its assets are missing from the count.
+#
+# Records: asset 1 is the real getAssets record from the Sumo Logic Dragos
+# documentation; 89, 380 and 18022 carry real asset attributes from the
+# Dragos-published Microsoft Sentinel sample data in a getAssets wrapper; 812
+# and 4217 are synthetic. Addresses use RFC 5737 IPs and RFC 7042
+# documentation MACs; UUIDs, names, hostnames and serial numbers are
+# synthetic.
+rules:
+  # Page 1. Round 1: a full page. Round 2: a fresh snapshot, one new asset.
+  # Later rounds: an empty inventory.
+  - path: /assets/api/v4/getAssets
+    methods: ['POST']
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_headers:
+      Content-Type:
+        - '^application/json'
+    request_body: '/^\{\s*"pagination":\s*\{\s*"pageNumber":\s*1,\s*"pageSize":\s*2,\s*"sorts":\s*\[\s*\{\s*(?:"descending":\s*false,\s*"field":\s*"id"|"field":\s*"id",\s*"descending":\s*false)\s*\}\s*\]\s*\}\s*\}$/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {{ if eq .req_num 1 }}
+          {{ minify_json `
+          {
+            "pageNumber": 1,
+            "pageSize": 2,
+            "totalCount": 5,
+            "totalPages": 3,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": [
+              {
+                "id": 1,
+                "mostRecentAddressBeforeMaskByType": {},
+                "oldIds": [],
+                "attributes": {
+                  "zoneId": 6,
+                  "host.id": "1",
+                  "host.address_id": [
+                    11,
+                    12,
+                    13,
+                    14
+                  ],
+                  "observed.host.class": "Security Appliance",
+                  "observed.host.type": "IDS/IPS",
+                  "override.host.type": "IDS/IPS",
+                  "observed.host.vendor": "Fortinet Inc",
+                  "observed.host.name": "OT Firewall",
+                  "host.hardware.firmware.version": "",
+                  "override.host.hardware.firmware.version": "",
+                  "observed.host.hardware.model": "",
+                  "override.host.hardware.model": "",
+                  "host.hardware.model": "",
+                  "host.hardware.serial": "",
+                  "observed.host.hardware.serial": "",
+                  "host.hardware.vendor": "Fortinet Inc",
+                  "observed.host.hardware.vendor": "Fortinet Inc",
+                  "host.os.family": "",
+                  "observed.host.os.family": "",
+                  "host.os.name": "",
+                  "observed.host.os.name": "",
+                  "override.labels.Country": "USA",
+                  "override.labels.System Owner": "Bob Williams",
+                  "override.labels.Criticality": "",
+                  "override.labels.Zone": "Supervisory Network",
+                  "observed.labels.ObservedBy": [
+                    "example-plant-01"
+                  ],
+                  "tags": [
+                    "IT",
+                    " Security Appliance",
+                    " IDS/IPS"
+                  ],
+                  "override.tags": [
+                    "IT",
+                    " Security Appliance",
+                    " IDS/IPS"
+                  ],
+                  "override.labels.x": "-30905.8",
+                  "override.labels.y": "-13935.7",
+                  "override.host.hardware.serial": "",
+                  "host.hardware.family": "",
+                  "override.host.hardware.family": "",
+                  "host.hardware.series": "",
+                  "override.host.hardware.series": "",
+                  "host.domain": [
+                    "localhost"
+                  ],
+                  "host.os.kernel": "",
+                  "observed.host.os.kernel": "",
+                  "override.labels.CrowdStrike ID": "",
+                  "override.labels.CrowdStrike Last Seen": "",
+                  "override.labels.hardware.fidelity": 0,
+                  "host.mac": [
+                    "00:00:5E:00:53:01"
+                  ],
+                  "host.ip": [
+                    "198.51.100.10"
+                  ],
+                  "host.last_seen": "2024-11-12T23:53:10.208Z",
+                  "observed.host.last_seen": "2024-11-12T23:53:10.208Z",
+                  "host.class": "Security Appliance",
+                  "host.hostname": [
+                    "example-firewall-01"
+                  ],
+                  "host.name": "OT Firewall",
+                  "host.type": "IDS/IPS",
+                  "host.vendor": "Fortinet Inc",
+                  "host.zone.id": 6,
+                  "host.zone.name": "Supervisory Network",
+                  "host.zone_id": 6,
+                  "labels.Country": "USA",
+                  "labels.Criticality": "",
+                  "labels.CrowdStrike ID": "",
+                  "labels.CrowdStrike Last Seen": "",
+                  "labels.Monitored": "true",
+                  "labels.ObservedBy": [
+                    "example-plant-01"
+                  ],
+                  "labels.System Owner": "Bob Williams",
+                  "labels.Zone": "Supervisory Network",
+                  "labels.hardware.fidelity": 0,
+                  "labels.x": "-30905.8",
+                  "labels.y": "-13935.7",
+                  "observed.host.zone.id": 6,
+                  "observed.host.zone_id": 6,
+                  "observed.zoneId": 6,
+                  "related.network": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "related.observer": [
+                    "00000000-0000-4000-8000-000000000002",
+                    "00000000-0000-4000-8000-000000000003"
+                  ],
+                  "observed.labels.AttributesLastObservedDate": "2025-02-03",
+                  "observed.labels.hardware.fidelity": 0,
+                  "observed.labels.zone_name": "Supervisory Network",
+                  "labels.AttributesLastObservedDate": "2025-02-03",
+                  "labels.zone_name": "Supervisory Network",
+                  "observed.tags": [
+                    "SSH"
+                  ]
+                },
+                "createdAt": "2024-11-10T23:49:23.197Z",
+                "lastSeenAt": "2024-11-12T23:53:10.208Z",
+                "addresses": [
+                  {
+                    "type": "IP",
+                    "value": "198.51.100.10",
+                    "id": 11,
+                    "createdAt": "2024-08-14T23:49:23.198Z",
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-14T23:45:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "MAC",
+                    "value": "00:00:5E:00:53:01",
+                    "id": 12,
+                    "createdAt": "2024-08-14T23:49:23.198Z",
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-14T23:45:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "HOSTNAME",
+                    "value": "example-firewall-01",
+                    "id": 13,
+                    "createdAt": "2024-08-14T23:49:23.198Z",
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-14T23:45:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "DOMAIN",
+                    "value": "localhost",
+                    "id": 14,
+                    "createdAt": "2024-08-14T23:49:23.198Z",
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-14T23:45:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01"
+                      }
+                    ]
+                  }
+                ],
+                "timeRanges": [
+                  {
+                    "from": "2024-08-14T23:45:00Z"
+                  }
+                ]
+              },
+              {
+                "id": 89,
+                "oldIds": [],
+                "attributes": {
+                  "host.name": "Asset 89",
+                  "observed.host.last_seen": "2024-09-05T14:13:38.434Z",
+                  "host.last_seen": "2024-09-05T14:12:32.41Z",
+                  "host.id": "89",
+                  "host.address_id": [
+                    90,
+                    4913,
+                    12645
+                  ],
+                  "host.mac": [
+                    "00:00:5E:00:53:A1"
+                  ],
+                  "host.ip": [
+                    "198.51.100.40"
+                  ],
+                  "host.hostname": [
+                    "example-rtac-01"
+                  ],
+                  "host.domain": [],
+                  "host.zone.id": 1,
+                  "host.zone_id": 1,
+                  "observed.host.zone.id": 1,
+                  "observed.host.zone_id": 1,
+                  "observed.zoneId": 1,
+                  "related.network": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "related.observer": [
+                    "00000000-0000-4000-8000-000000000002",
+                    "00000000-0000-4000-8000-000000000004",
+                    "00000000-0000-4000-8000-000000000005"
+                  ],
+                  "zoneId": 1,
+                  "observed.host.is_ot": true,
+                  "observed.labels.AttributesLastObservedDate": "2024-09-05",
+                  "observed.labels.VLAN": "666",
+                  "observed.labels.macVendorShort": "Schweitz",
+                  "observed.tags": [
+                    "DNP3 Master",
+                    "OT"
+                  ],
+                  "host.is_ot": true,
+                  "labels.AttributesLastObservedDate": "2024-09-05",
+                  "labels.VLAN": "666",
+                  "labels.macVendorShort": "Schweitz",
+                  "tags": [
+                    "DNP3 Master",
+                    "OT"
+                  ],
+                  "observed.host.hardware.vendor": "Schweitzer Engineering Laboratories (SEL)",
+                  "host.hardware.vendor": "Schweitzer Engineering Laboratories (SEL)",
+                  "observed.labels.ObservedBy": [
+                    "example-sensor-01"
+                  ],
+                  "observed.labels.hardware.fidelity": 0,
+                  "observed.labels.zone_name": "RFC1918",
+                  "labels.ObservedBy": [
+                    "example-sensor-01"
+                  ],
+                  "labels.hardware.fidelity": 0,
+                  "labels.zone_name": "RFC1918",
+                  "observed.host.class": "Intelligent Electronic Device",
+                  "observed.host.pera_level": 0.0,
+                  "observed.host.type": "Protective Relay",
+                  "observed.labels.goose_reference_identity": "EXAMPLE_RTAC_01/LLN0$GO$NewGOOSEMessage",
+                  "host.class": "Intelligent Electronic Device",
+                  "host.pera_level": 0.0,
+                  "host.type": "Protective Relay",
+                  "labels.goose_reference_identity": "EXAMPLE_RTAC_01/LLN0$GO$NewGOOSEMessage"
+                },
+                "createdAt": "2024-08-29T17:58:32.74Z",
+                "lastSeenAt": "2024-09-05T14:13:38.434Z",
+                "addresses": [
+                  {
+                    "id": 90,
+                    "type": "MAC",
+                    "value": "00:00:5E:00:53:A1",
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "createdAt": "2024-08-29T17:59:06.423Z",
+                    "flags": [],
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-29T17:59:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false,
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-08-29T17:59:06.423Z",
+                        "lastObservedAt": "2024-09-05T14:13:38.434Z"
+                      }
+                    ]
+                  },
+                  {
+                    "id": 4913,
+                    "type": "IP",
+                    "value": "198.51.100.40",
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "createdAt": "2024-08-29T18:03:36.812Z",
+                    "flags": [],
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-29T18:03:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false,
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-08-29T18:03:36.812Z",
+                        "lastObservedAt": "2024-09-05T14:13:38.434Z"
+                      }
+                    ]
+                  },
+                  {
+                    "id": 12645,
+                    "type": "HOSTNAME",
+                    "value": "example-rtac-01",
+                    "createdAt": "2024-09-05T01:49:25.451Z",
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "flags": [],
+                    "timeRanges": [
+                      {
+                        "from": "2024-09-05T01:49:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false,
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-09-05T01:49:25.451Z",
+                        "lastObservedAt": "2024-09-05T14:13:38.434Z"
+                      }
+                    ]
+                  }
+                ],
+                "timeRanges": [
+                  {
+                    "from": "2024-08-29T17:59:00Z"
+                  }
+                ],
+                "mostRecentAddressBeforeMaskByType": {},
+                "connectedAssets": []
+              }
+            ]
+          }
+          ` }}
+          {{ else if eq .req_num 2 }}
+          {{ minify_json `
+          {
+            "pageNumber": 1,
+            "pageSize": 2,
+            "totalCount": 1,
+            "totalPages": 1,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": [
+              {
+                "id": 18022,
+                "oldIds": [],
+                "attributes": {
+                  "host.name": "Asset 18022",
+                  "observed.host.last_seen": "2024-10-29T21:49:27.8090000Z",
+                  "host.last_seen": "2024-10-29T21:45:41.9050000Z",
+                  "host.id": "18022",
+                  "host.address_id": [
+                    10974
+                  ],
+                  "host.mac": [],
+                  "host.ip": [
+                    "203.0.113.179"
+                  ],
+                  "host.hostname": [],
+                  "host.domain": [],
+                  "host.zone.id": 1,
+                  "host.zone_id": 1,
+                  "observed.host.zone.id": 1,
+                  "observed.host.zone_id": 1,
+                  "observed.zoneId": 1,
+                  "related.network": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "related.observer": [
+                    "00000000-0000-4000-8000-000000000004",
+                    "00000000-0000-4000-8000-000000000006",
+                    "00000000-0000-4000-8000-000000000007",
+                    "00000000-0000-4000-8000-000000000008",
+                    "00000000-0000-4000-8000-000000000009",
+                    "00000000-0000-4000-8000-000000000005"
+                  ],
+                  "zoneId": 1
+                },
+                "createdAt": "2024-10-29T21:45:41.9030000Z",
+                "lastSeenAt": "2024-10-29T21:49:27.809Z",
+                "addresses": [
+                  {
+                    "id": 10974,
+                    "type": "IP",
+                    "value": "203.0.113.179",
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "createdAt": "2024-10-29T21:40:11.905Z",
+                    "flags": [],
+                    "timeRanges": [
+                      {
+                        "from": "2024-10-29T21:40:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false,
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-10-29T21:40:11.905Z",
+                        "lastObservedAt": "2024-10-29T21:49:27.809Z"
+                      }
+                    ]
+                  }
+                ],
+                "timeRanges": [
+                  {
+                    "from": "2024-10-29T21:40:00Z"
+                  }
+                ],
+                "mostRecentAddressBeforeMaskByType": {},
+                "connectedAssets": []
+              }
+            ]
+          }
+          ` }}
+          {{ else }}
+          {{ minify_json `
+          {
+            "pageNumber": 1,
+            "pageSize": 2,
+            "totalCount": 0,
+            "totalPages": 0,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": []
+          }
+          ` }}
+          {{ end }}
+  # Page 2 of round 1. A second request means a snapshot restarted or resumed at
+  # the wrong page (regression guard).
+  - path: /assets/api/v4/getAssets
+    methods: ['POST']
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_headers:
+      Content-Type:
+        - '^application/json'
+    request_body: '/^\{\s*"pagination":\s*\{\s*"pageNumber":\s*2,\s*"pageSize":\s*2,\s*"sorts":\s*\[\s*\{\s*(?:"descending":\s*false,\s*"field":\s*"id"|"field":\s*"id",\s*"descending":\s*false)\s*\}\s*\]\s*\}\s*\}$/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {{ if eq .req_num 1 }}
+          {{ minify_json `
+          {
+            "pageNumber": 2,
+            "pageSize": 2,
+            "totalCount": 5,
+            "totalPages": 3,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": [
+              {
+                "id": 380,
+                "oldIds": [],
+                "attributes": {
+                  "host.name": "Asset 380",
+                  "observed.host.last_seen": "2024-09-05T14:13:46.949Z",
+                  "host.last_seen": "2024-09-05T14:08:46.413Z",
+                  "host.id": "380",
+                  "host.address_id": [
+                    390,
+                    4666
+                  ],
+                  "host.mac": [
+                    "00:00:5E:00:53:32"
+                  ],
+                  "host.ip": [
+                    "198.51.100.50"
+                  ],
+                  "host.hostname": [],
+                  "host.domain": [],
+                  "host.zone.id": 1,
+                  "host.zone_id": 1,
+                  "observed.host.zone.id": 1,
+                  "observed.host.zone_id": 1,
+                  "observed.zoneId": 1,
+                  "related.network": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "related.observer": [
+                    "00000000-0000-4000-8000-000000000002",
+                    "00000000-0000-4000-8000-000000000004",
+                    "00000000-0000-4000-8000-000000000005"
+                  ],
+                  "zoneId": 1,
+                  "observed.host.is_ot": true,
+                  "observed.labels.AttributesLastObservedDate": "2024-09-05",
+                  "observed.labels.VLAN": "777",
+                  "observed.labels.macVendorShort": "Schweitz",
+                  "observed.tags": [
+                    "Controller",
+                    "OT",
+                    "Telnet",
+                    "Remote Terminal Unit",
+                    "DNP3 Outstation Device",
+                    "Field Device"
+                  ],
+                  "host.is_ot": true,
+                  "labels.AttributesLastObservedDate": "2024-09-05",
+                  "labels.VLAN": "777",
+                  "labels.macVendorShort": "Schweitz",
+                  "tags": [
+                    "Controller",
+                    "OT",
+                    "Telnet",
+                    "Remote Terminal Unit",
+                    "DNP3 Outstation Device",
+                    "Field Device"
+                  ],
+                  "observed.host.hardware.vendor": "Schweitzer Engineering Laboratories (SEL)",
+                  "host.hardware.vendor": "Schweitzer Engineering Laboratories (SEL)",
+                  "observed.labels.ObservedBy": [
+                    "example-sensor-01"
+                  ],
+                  "observed.labels.hardware.fidelity": 0,
+                  "observed.labels.zone_name": "RFC1918",
+                  "labels.ObservedBy": [
+                    "example-sensor-01"
+                  ],
+                  "labels.hardware.fidelity": 0,
+                  "labels.zone_name": "RFC1918",
+                  "observed.host.class": "Controller",
+                  "observed.host.pera_level": 1.0,
+                  "observed.host.type": "Remote Terminal Unit",
+                  "host.class": "Controller",
+                  "host.pera_level": 1.0,
+                  "host.type": "Remote Terminal Unit"
+                },
+                "createdAt": "2024-08-29T17:58:32.705Z",
+                "lastSeenAt": "2024-09-05T14:13:46.949Z",
+                "addresses": [
+                  {
+                    "id": 390,
+                    "type": "MAC",
+                    "value": "00:00:5E:00:53:32",
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "createdAt": "2024-08-29T17:59:07.763Z",
+                    "flags": [],
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-29T17:59:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false,
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-08-29T17:59:07.763Z",
+                        "lastObservedAt": "2024-09-05T14:13:46.949Z"
+                      }
+                    ]
+                  },
+                  {
+                    "id": 4666,
+                    "type": "IP",
+                    "value": "198.51.100.50",
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "createdAt": "2024-08-29T18:02:36.379Z",
+                    "flags": [],
+                    "timeRanges": [
+                      {
+                        "from": "2024-08-29T18:02:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false,
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-08-29T18:02:36.379Z",
+                        "lastObservedAt": "2024-09-05T14:13:46.949Z"
+                      }
+                    ]
+                  }
+                ],
+                "timeRanges": [
+                  {
+                    "from": "2024-08-29T17:59:00Z"
+                  }
+                ],
+                "mostRecentAddressBeforeMaskByType": {},
+                "connectedAssets": []
+              },
+              {
+                "id": 812,
+                "oldIds": [],
+                "attributes": {
+                  "host.id": "812",
+                  "host.name": "Asset 812",
+                  "host.hostname": [],
+                  "host.domain": [],
+                  "host.ip": [
+                    "198.51.100.112"
+                  ],
+                  "host.mac": [
+                    "00:00:5E:00:53:12"
+                  ],
+                  "host.address_id": [
+                    9001,
+                    9002
+                  ],
+                  "host.is_ot": true,
+                  "host.type": "PLC",
+                  "host.class": "Controller",
+                  "host.pera_level": 1.0,
+                  "host.vendor": "Example Automation",
+                  "host.hardware.vendor": "Example Automation",
+                  "host.hardware.model": "EA-1756-L71/B",
+                  "host.hardware.family": "EA-Logix",
+                  "host.hardware.series": "B",
+                  "host.hardware.serial": "SN000000000812",
+                  "host.hardware.firmware.version": "32.011",
+                  "override.host.hardware.firmware.version": "32.011",
+                  "observed.host.hardware.firmware.version": "32.011",
+                  "labels.module": [
+                    {
+                      "model": "EA-1756-ENBT",
+                      "family": "EA-Logix",
+                      "serial": "SN000000000813",
+                      "series": "A",
+                      "vendor": "Example Automation",
+                      "slot_id": "1",
+                      "firmware": {
+                        "version": "6.001"
+                      }
+                    },
+                    {
+                      "model": "EA-1756-IB16",
+                      "family": "EA-Logix",
+                      "serial": "SN000000000814",
+                      "series": "A",
+                      "vendor": "Example Automation",
+                      "slot_id": "2",
+                      "firmware": {
+                        "version": "3.002"
+                      }
+                    }
+                  ],
+                  "observed.labels.module": [
+                    {
+                      "model": "EA-1756-ENBT",
+                      "family": "EA-Logix",
+                      "serial": "SN000000000813",
+                      "series": "A",
+                      "vendor": "Example Automation",
+                      "slot_id": "1",
+                      "firmware": {
+                        "version": "6.001"
+                      }
+                    }
+                  ],
+                  "labels.cip_name": [
+                    "Example-PLC-1"
+                  ],
+                  "labels.hardware.fidelity": 1,
+                  "labels.Monitored-OT": "true",
+                  "labels.Monitored-MAC": "true",
+                  "labels.zone_name": "Control Network",
+                  "host.zone.id": 2,
+                  "host.zone.name": "Control Network",
+                  "host.zone_id": 2,
+                  "zoneId": 2,
+                  "host.last_seen": "2025-01-15T08:31:00.000Z",
+                  "tags": [
+                    "Controller",
+                    "OT",
+                    "PLC",
+                    "CIP"
+                  ],
+                  "related.network": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "related.observer": [
+                    "00000000-0000-4000-8000-000000000004"
+                  ]
+                },
+                "createdAt": "2024-12-01T00:00:00.000Z",
+                "lastSeenAt": "2025-01-15T08:31:00.000Z",
+                "addresses": [
+                  {
+                    "type": "IP",
+                    "value": "198.51.100.112",
+                    "id": 9001,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000004",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-12-01T00:00:00.000Z",
+                        "lastObservedAt": "2025-01-15T08:31:00.000Z"
+                      }
+                    ],
+                    "createdAt": "2024-12-01T00:00:00.000Z",
+                    "timeRanges": [
+                      {
+                        "from": "2024-12-01T00:00:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false
+                  },
+                  {
+                    "type": "MAC",
+                    "value": "00:00:5E:00:53:12",
+                    "id": 9002,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000004",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2024-12-01T00:00:00.000Z",
+                        "lastObservedAt": "2025-01-15T08:31:00.000Z"
+                      }
+                    ],
+                    "createdAt": "2024-12-01T00:00:00.000Z",
+                    "timeRanges": [
+                      {
+                        "from": "2024-12-01T00:00:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false
+                  }
+                ],
+                "timeRanges": [
+                  {
+                    "from": "2024-12-01T00:00:00Z"
+                  }
+                ],
+                "mostRecentAddressBeforeMaskByType": {},
+                "connectedAssets": [
+                  {
+                    "assetId": 813,
+                    "address": {
+                      "type": "SLOT",
+                      "value": "1",
+                      "id": 9003,
+                      "createdAt": "2024-12-01T00:00:00.000Z"
+                    },
+                    "parent": false,
+                    "pinned": false
+                  }
+                ],
+                "connectedRootDevice": true
+              }
+            ]
+          }
+          ` }}
+          {{ else }}
+          {{ minify_json `
+          {
+            "pageNumber": 2,
+            "pageSize": 2,
+            "totalCount": 5,
+            "totalPages": 3,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": [
+              {
+                "id": 999002,
+                "oldIds": [],
+                "attributes": {
+                  "host.id": "999002",
+                  "host.name": "Regression guard: page 2 repeated"
+                },
+                "createdAt": "2024-11-10T23:49:23.197Z",
+                "lastSeenAt": "2024-11-12T23:53:10.208Z",
+                "addresses": [],
+                "timeRanges": [],
+                "mostRecentAddressBeforeMaskByType": {}
+              }
+            ]
+          }
+          ` }}
+          {{ end }}
+  # Page 3 of round 1: a short page, the snapshot is done.
+  - path: /assets/api/v4/getAssets
+    methods: ['POST']
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_headers:
+      Content-Type:
+        - '^application/json'
+    request_body: '/^\{\s*"pagination":\s*\{\s*"pageNumber":\s*3,\s*"pageSize":\s*2,\s*"sorts":\s*\[\s*\{\s*(?:"descending":\s*false,\s*"field":\s*"id"|"field":\s*"id",\s*"descending":\s*false)\s*\}\s*\]\s*\}\s*\}$/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {{ minify_json `
+          {
+            "pageNumber": 3,
+            "pageSize": 2,
+            "totalCount": 5,
+            "totalPages": 3,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": [
+              {
+                "id": 4217,
+                "oldIds": [
+                  3902
+                ],
+                "attributes": {
+                  "host.id": "4217",
+                  "host.name": "example-ws-042",
+                  "host.hostname": [
+                    "example-ws-042"
+                  ],
+                  "host.domain": [
+                    "corp.example.com"
+                  ],
+                  "host.ip": [
+                    "198.51.100.42"
+                  ],
+                  "host.mac": [
+                    "00:00:5E:00:53:42"
+                  ],
+                  "host.address_id": [
+                    7001,
+                    7002,
+                    7003,
+                    7004
+                  ],
+                  "host.is_ot": false,
+                  "host.type": "Workstation",
+                  "host.class": "Computer",
+                  "host.vendor": "Example Corp",
+                  "host.hardware.vendor": "Example Corp",
+                  "host.hardware.model": "EX-Book 14",
+                  "host.hardware.serial": "SN000000000042",
+                  "host.os.family": "windows",
+                  "host.os.name": "Windows 11 Pro",
+                  "host.os.full": "Microsoft Windows 11 Pro 10.0.22631",
+                  "host.os.version": "10.0.22631",
+                  "host.os.kernel": "10.0.22631.4460",
+                  "host.os.platform": "windows",
+                  "host.architecture": "x86_64",
+                  "host.uptime": 86400,
+                  "host.package": [
+                    {
+                      "name": "Example Browser",
+                      "vendor": "Example Corp",
+                      "version": "120.0.1",
+                      "type": "application",
+                      "path": "C:\\Program Files\\Example Browser",
+                      "is_active": true
+                    }
+                  ],
+                  "host.last_seen": "2025-01-15T08:30:00.000Z",
+                  "host.zone.id": 3,
+                  "host.zone.name": "Corporate IT",
+                  "host.zone_id": 3,
+                  "zoneId": 3,
+                  "isBaselined": false,
+                  "labels.Zone": "Corporate IT",
+                  "labels.zone_name": "Corporate IT",
+                  "labels.Criticality": "Low",
+                  "labels.System Owner": "Alice Johnson",
+                  "labels.Monitored": "true",
+                  "labels.hardware.fidelity": 0,
+                  "tags": [
+                    "IT",
+                    "Workstation"
+                  ],
+                  "related.network": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "related.observer": [
+                    "00000000-0000-4000-8000-000000000002"
+                  ]
+                },
+                "createdAt": "2025-01-02T09:00:00.000Z",
+                "lastSeenAt": "2025-01-15T08:30:00.000Z",
+                "addresses": [
+                  {
+                    "type": "IP",
+                    "value": "198.51.100.42",
+                    "id": 7001,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2025-01-02T09:00:00.000Z",
+                        "lastObservedAt": "2025-01-15T08:30:00.000Z"
+                      }
+                    ],
+                    "createdAt": "2025-01-02T09:00:00.000Z",
+                    "timeRanges": [
+                      {
+                        "from": "2025-01-02T09:00:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false
+                  },
+                  {
+                    "type": "MAC",
+                    "value": "00:00:5E:00:53:42",
+                    "id": 7002,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2025-01-02T09:00:00.000Z",
+                        "lastObservedAt": "2025-01-15T08:30:00.000Z"
+                      }
+                    ],
+                    "createdAt": "2025-01-02T09:00:00.000Z",
+                    "timeRanges": [
+                      {
+                        "from": "2025-01-02T09:00:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false
+                  },
+                  {
+                    "type": "HOSTNAME",
+                    "value": "example-ws-042",
+                    "id": 7003,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2025-01-02T09:00:00.000Z",
+                        "lastObservedAt": "2025-01-15T08:30:00.000Z"
+                      }
+                    ],
+                    "createdAt": "2025-01-02T09:00:00.000Z",
+                    "timeRanges": [
+                      {
+                        "from": "2025-01-02T09:00:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": true,
+                    "pinned": false
+                  },
+                  {
+                    "type": "DOMAIN",
+                    "value": "corp.example.com",
+                    "id": 7004,
+                    "networkId": "00000000-0000-4000-8000-000000000001",
+                    "scope": {
+                      "type": "network",
+                      "networkId": "00000000-0000-4000-8000-000000000001"
+                    },
+                    "flags": [],
+                    "collectors": [
+                      {
+                        "customerId": "default",
+                        "midpointId": "00000000-0000-4000-8000-000000000002",
+                        "collectorId": "collector-example-01",
+                        "firstObservedAt": "2025-01-02T09:00:00.000Z",
+                        "lastObservedAt": "2025-01-15T08:30:00.000Z"
+                      }
+                    ],
+                    "createdAt": "2025-01-02T09:00:00.000Z",
+                    "timeRanges": [
+                      {
+                        "from": "2025-01-02T09:00:00Z",
+                        "to": "2025-01-10T09:00:00Z"
+                      }
+                    ],
+                    "associatedAtTimeOfRequest": false,
+                    "pinned": false
+                  }
+                ],
+                "timeRanges": [
+                  {
+                    "from": "2025-01-02T09:00:00Z"
+                  }
+                ],
+                "mostRecentAddressBeforeMaskByType": {},
+                "connectedAssets": [],
+                "connectedRootDevice": false
+              }
+            ]
+          }
+          ` }}
+  # Past the last page: an empty page, as the API documents. A third request
+  # means the walk does not stop (regression guard).
+  - path: /assets/api/v4/getAssets
+    methods: ['POST']
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_headers:
+      Content-Type:
+        - '^application/json'
+    request_body: '/^\{\s*"pagination":\s*\{\s*"pageNumber":\s*(?:[4-9]|[1-9][0-9]+),\s*"pageSize":\s*2,\s*"sorts":\s*\[\s*\{\s*(?:"descending":\s*false,\s*"field":\s*"id"|"field":\s*"id",\s*"descending":\s*false)\s*\}\s*\]\s*\}\s*\}$/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {{ if le .req_num 2 }}
+          {{ minify_json `
+          {
+            "pageNumber": 4,
+            "pageSize": 2,
+            "totalCount": 5,
+            "totalPages": 3,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": []
+          }
+          ` }}
+          {{ else }}
+          {{ minify_json `
+          {
+            "pageNumber": 4,
+            "pageSize": 2,
+            "totalCount": 5,
+            "totalPages": 3,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": [
+              {
+                "id": 999001,
+                "oldIds": [],
+                "attributes": {
+                  "host.id": "999001",
+                  "host.name": "Regression guard: walk past the end"
+                },
+                "createdAt": "2024-11-10T23:49:23.197Z",
+                "lastSeenAt": "2024-11-12T23:53:10.208Z",
+                "addresses": [],
+                "timeRanges": [],
+                "mostRecentAddressBeforeMaskByType": {}
+              }
+            ]
+          }
+          ` }}
+          {{ end }}
+  # Page 1 with any other page size: one marker asset. The CEL program sends
+  # batch_size (2) as the page size (regression guard).
+  - path: /assets/api/v4/getAssets
+    methods: ['POST']
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_headers:
+      Content-Type:
+        - '^application/json'
+    request_body: '/^\{\s*"pagination":\s*\{\s*"pageNumber":\s*1,\s*"pageSize":\s*[0-9]+,\s*"sorts":\s*\[\s*\{\s*(?:"descending":\s*false,\s*"field":\s*"id"|"field":\s*"id",\s*"descending":\s*false)\s*\}\s*\]\s*\}\s*\}$/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {{ minify_json `
+          {
+            "pageNumber": 1,
+            "pageSize": 1000,
+            "totalCount": 1,
+            "totalPages": 1,
+            "sorts": [
+              {
+                "field": "id",
+                "descending": false
+              }
+            ],
+            "content": [
+              {
+                "id": 999003,
+                "oldIds": [],
+                "attributes": {
+                  "host.id": "999003",
+                  "host.name": "Regression guard: unexpected page size"
+                },
+                "createdAt": "2024-11-10T23:49:23.197Z",
+                "lastSeenAt": "2024-11-12T23:53:10.208Z",
+                "addresses": [],
+                "timeRanges": [],
+                "mostRecentAddressBeforeMaskByType": {}
+              }
+            ]
+          }
+          ` }}
+  # Authenticated request that no rule above expects: fail loudly.
+  - path: /assets/api/v4/getAssets
+    methods: ['POST']
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    responses:
+      - status_code: 400
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"statusCode":400,"message":"Invalid Request: unexpected request body"}
+  # Missing or wrong API Key ID or Secret.
+  - path: /assets/api/v4/getAssets
+    methods: ['POST']
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"statusCode":401,"message":"Unauthenticated"}

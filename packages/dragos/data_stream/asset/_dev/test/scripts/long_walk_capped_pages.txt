@@ -1,0 +1,143 @@
+# A walk that takes longer than twice the interval is never dropped while it
+# keeps reading pages, and a short page does not end the walk when totalPages
+# says that more pages follow (a server that caps the page size but echoes the
+# requested one).
+#
+# The mock (batch_size 2, interval 3s, default rate limit of 0.5 requests per
+# second, so the 6 pages take about 10s, more than twice the interval):
+#   page 1 -> 11, 12
+#   page 2 -> 21      (short: the server returned 1 of the 2 requested, and
+#                      echoes pageSize 2; totalPages 6 says more follow)
+#   page 3 -> 31, 32
+#   page 4 -> 41, 42
+#   page 5 -> 51, 52
+#   page 6 -> 61      (last page)
+#   later runs: page 1 -> empty page.
+# A walk restarted part-way gets the empty page 1 and never reads the later
+# pages, a walk that ends at page 2 misses pages 3 to 6, and a page read twice
+# returns a marker asset (99900<page>).
+
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+install_agent -profile ${CONFIG_PROFILES}/${PROFILE} -network_name NETWORK_NAME
+docker_up -profile ${CONFIG_PROFILES}/${PROFILE} -network ${NETWORK_NAME} dragos-mock
+
+add_package -profile ${CONFIG_PROFILES}/${PROFILE}
+add_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} test_config.yaml DATA_STREAM_NAME
+
+# 10 assets from one snapshot, holding steady through several later runs.
+get_docs -profile ${CONFIG_PROFILES}/${PROFILE} -want 10 -confirm 30s -timeout 5m ${DATA_STREAM_NAME}
+cp stdout got_docs.json
+exec jq -r '[.hits.hits[]._source | select(.["dragos.asset.id"] != null) | .["dragos.asset.id"]] | sort | map(tostring) | join(",")' got_docs.json
+stdout '^11,12,21,31,32,41,42,51,52,61$'
+exec jq '[.hits.hits[]._source | select(.["dragos.asset.id"] != null) | select(.["error.message"] != null or .["event.kind"] != "asset")] | length' got_docs.json
+stdout '^0$'
+exec jq -r '[.hits.hits[]._source | .["dragos.asset.snapshot_started"]] | unique | length' got_docs.json
+stdout '^1$'
+
+remove_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_NAME}
+uninstall_agent -profile ${CONFIG_PROFILES}/${PROFILE} -timeout 1m
+docker_down dragos-mock
+
+-- test_config.yaml --
+input: cel
+vars:
+  url: http://svc-dragos-mock:8080
+  api_key_id: dGVzdC1rZXktaWQ=
+  api_key_secret: test-key-secret
+data_stream:
+  vars:
+    interval: 3s
+    batch_size: 2
+-- dragos-mock/docker-compose.yml --
+version: '2.3'
+services:
+  dragos-mock:
+    image: docker.elastic.co/observability/stream:v0.25.0
+    hostname: dragos-mock
+    ports:
+      - 8080
+    environment:
+      PORT: "8080"
+    volumes:
+      - ./config.yml:/config.yml
+    command:
+      - http-server
+      - --addr=:8080
+      - --config=/config.yml
+-- dragos-mock/config.yml --
+rules:
+  # Page 1: the snapshot, then an empty inventory.
+  - path: /assets/api/v4/getAssets
+    methods: [POST]
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_body: '/"pageNumber":1,/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}{"pageNumber":1,"pageSize":2,"totalPages":6,"content":[{"id":11,"attributes":{"host.name":"example-11"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]},{"id":12,"attributes":{"host.name":"example-12"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ else }}{"pageNumber":1,"pageSize":2,"totalPages":0,"content":[]}{{ end }}'
+  # Page 2, then a marker (page 2 read twice).
+  - path: /assets/api/v4/getAssets
+    methods: [POST]
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_body: '/"pageNumber":2,/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}{"pageNumber":2,"pageSize":2,"totalPages":6,"content":[{"id":21,"attributes":{"host.name":"example-21"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ else }}{"pageNumber":2,"pageSize":2,"totalPages":2,"content":[{"id":999002,"attributes":{"host.name":"example-999002"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ end }}'
+  # Page 3, then a marker (page 3 read twice).
+  - path: /assets/api/v4/getAssets
+    methods: [POST]
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_body: '/"pageNumber":3,/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}{"pageNumber":3,"pageSize":2,"totalPages":6,"content":[{"id":31,"attributes":{"host.name":"example-31"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]},{"id":32,"attributes":{"host.name":"example-32"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ else }}{"pageNumber":3,"pageSize":2,"totalPages":3,"content":[{"id":999003,"attributes":{"host.name":"example-999003"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ end }}'
+  # Page 4, then a marker (page 4 read twice).
+  - path: /assets/api/v4/getAssets
+    methods: [POST]
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_body: '/"pageNumber":4,/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}{"pageNumber":4,"pageSize":2,"totalPages":6,"content":[{"id":41,"attributes":{"host.name":"example-41"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]},{"id":42,"attributes":{"host.name":"example-42"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ else }}{"pageNumber":4,"pageSize":2,"totalPages":4,"content":[{"id":999004,"attributes":{"host.name":"example-999004"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ end }}'
+  # Page 5, then a marker (page 5 read twice).
+  - path: /assets/api/v4/getAssets
+    methods: [POST]
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_body: '/"pageNumber":5,/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}{"pageNumber":5,"pageSize":2,"totalPages":6,"content":[{"id":51,"attributes":{"host.name":"example-51"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]},{"id":52,"attributes":{"host.name":"example-52"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ else }}{"pageNumber":5,"pageSize":2,"totalPages":5,"content":[{"id":999005,"attributes":{"host.name":"example-999005"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ end }}'
+  # Page 6, then a marker (page 6 read twice).
+  - path: /assets/api/v4/getAssets
+    methods: [POST]
+    user: dGVzdC1rZXktaWQ=
+    password: test-key-secret
+    request_body: '/"pageNumber":6,/'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}{"pageNumber":6,"pageSize":2,"totalPages":6,"content":[{"id":61,"attributes":{"host.name":"example-61"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ else }}{"pageNumber":6,"pageSize":2,"totalPages":6,"content":[{"id":999006,"attributes":{"host.name":"example-999006"},"lastSeenAt":"2025-03-02T11:00:00.000Z","addresses":[]}]}{{ end }}'

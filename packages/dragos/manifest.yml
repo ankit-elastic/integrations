@@ -1,10 +1,10 @@
 format_version: "3.6.5"
 name: dragos
 title: Dragos
-version: "0.1.0"
+version: "0.2.0"
 source:
   license: "Elastic-2.0"
-description: Collect notifications from the Dragos Platform with Elastic Agent.
+description: Collect notifications and assets from the Dragos Platform with Elastic Agent.
 type: integration
 categories:
   - security
@@ -24,10 +24,14 @@ screenshots:
     title: Dragos notifications dashboard
     size: 1920x4518
     type: image/png
+  - src: /img/dragos-asset-inventory-dashboard.png
+    title: Dragos asset inventory dashboard
+    size: 1920x3546
+    type: image/png
 policy_templates:
   - name: dragos
-    title: Dragos notifications
-    description: Collect notifications from the Dragos Platform.
+    title: Dragos Platform
+    description: Collect notifications and assets from the Dragos Platform.
     deployment_modes:
       default:
         enabled: true
@@ -39,8 +43,8 @@ policy_templates:
         team: security-service-integrations
     inputs:
       - type: cel
-        title: Collect Dragos notifications via the Dragos Platform API
-        description: Collect Dragos notifications by polling the Dragos Platform REST API.
+        title: Collect Dragos data via the Dragos Platform API
+        description: Collect Dragos notifications and assets by polling the Dragos Platform REST API.
         vars:
           - name: url
             type: url
@@ -52,7 +56,7 @@ policy_templates:
           - name: api_key_id
             type: password
             title: API Key ID
-            description: ID of the Dragos Platform API key. The user the key belongs to needs the `notification:read` privilege, and `notification:system:read` to also collect System notifications.
+            description: ID of the Dragos Platform API key. The user the key belongs to needs the `notification:read` privilege to collect notifications, `notification:system:read` to also collect System notifications, and `asset:read` to collect assets.
             required: true
             show_user: true
             secret: true

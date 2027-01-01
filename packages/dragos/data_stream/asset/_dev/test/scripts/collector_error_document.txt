@@ -1,0 +1,49 @@
+# An error document published by the CEL input as an array element
+# ([{"error": {...}}]) has error.message set and no message. It must pass
+# through the pipeline unchanged apart from ecs.version: the pipeline stops
+# before parsing, so the document is not marked as a pipeline_error, gets no
+# event.original and no asset fields, and keeps the input's error message.
+
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+
+install_pipelines -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT}
+! stderr .
+
+simulate -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT} default data.json
+! stderr .
+cp stdout got.json
+
+exec jq -s 'length' got.json
+stdout '^2$'
+
+exec jq -s -S -c '.[] | del(.ecs)' got.json
+cmp stdout want.ndjson
+exec jq -s 'all(.ecs.version == "9.5.0")' got.json
+stdout '^true$'
+
+uninstall_pipelines -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT}
+! stderr .
+
+-- data.json --
+{
+	"@timestamp": "2026-01-01T00:00:00.000Z",
+	"error": {
+		"message": "POST /assets/api/v4/getAssets page 1: response is not an asset page with a content list (bad response 1 of 5)"
+	},
+	"tags": [
+		"forwarded",
+		"dragos-asset"
+	]
+}
+{
+	"@timestamp": "2026-01-01T00:00:00.000Z",
+	"error": {
+		"message": "POST /assets/api/v4/getAssets page 2: 401 Unauthorized"
+	}
+}
+-- want.ndjson --
+{"@timestamp":"2026-01-01T00:00:00.000Z","error":{"message":"POST /assets/api/v4/getAssets page 1: response is not an asset page with a content list (bad response 1 of 5)"},"tags":["forwarded","dragos-asset"]}
+{"@timestamp":"2026-01-01T00:00:00.000Z","error":{"message":"POST /assets/api/v4/getAssets page 2: 401 Unauthorized"}}

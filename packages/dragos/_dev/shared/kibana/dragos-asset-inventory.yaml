@@ -1,0 +1,515 @@
+# Dragos asset inventory dashboard.
+#
+# Compile with the kb-dashboard version pinned in
+# .github/workflows/validate-yaml-dashboards.requirements.txt:
+#
+#   kb-dashboard compile --input-dir _dev/shared/kibana \
+#     --output-dir kibana/dashboard --format elastic-integrations
+#
+# Every panel reads the latest_asset transform alias logs-dragos_latest.asset,
+# which holds one document for each device (host.id) on each SiteStore in each
+# namespace: the current inventory. host.id is "<SiteStore host>/<asset ID>",
+# because Dragos asset IDs are unique only within one SiteStore. Device counts
+# count these documents, so a SiteStore collected by policies in two
+# namespaces counts its devices twice.
+#
+# No panel reads the raw logs-dragos.asset-* stream. It holds one document for
+# each device for each day of collection in each backing index, so counting it
+# over time double-counts devices, and the dashboard filter on
+# labels.is_transform_source: "false" (required for transform output) would
+# hide it anyway. Inventory history can be explored in Discover.
+#
+# The transform applies its 3-day retention only when it completes a
+# checkpoint, which needs new asset documents. If collection stops, the
+# destination keeps devices that are no longer listed, so every query keeps
+# only documents from snapshots of the last 3 days (@timestamp, the snapshot
+# start), and a dashboard filter does the same for the controls. @timestamp is
+# the collection time, not activity, so the panels ignore the dashboard time
+# range (time_field: ''). Kibana 9.4 applies the time range to the controls
+# even when the control settings say not to, so the dashboard opens on the
+# last 3 days, the range in which the controls list the current values.
+#
+# Every query keeps only event.kind asset with a host.id. The transform
+# already reads only asset records, so CEL collection error documents (only
+# error.message) and pipeline errors never reach the alias; the condition
+# keeps the panels correct if that changes.
+#
+# Breakdown panels count only the devices that have the value
+# (WHERE ... IS NOT NULL), and empty table cells show "-", following the
+# convention of the other integration dashboards. The one exception is the
+# OT or IT split of the Purdue level bars: it keeps devices without
+# dragos.asset.is_ot as "Not classified", so each bar still counts every
+# device at that level.
+#
+# dragos.asset.pera_level is the Purdue (PERA) level: 0 process, 1 basic
+# control, 2 supervisory control, 3 site operations, 3.5 DMZ, 4 and 5
+# enterprise. It is a float. Device tables show the level as a whole number
+# when it is one.
+
+.settings: &settings
+  sync:
+    cursor: true
+    tooltips: false
+    colors: false
+.filters: &filters
+  - field: data_stream.dataset
+    equals: dragos.asset
+  - field: labels.is_transform_source
+    equals: 'false'
+  - field: '@timestamp'
+    gte: now-3d
+.xy_appearance: &xy_appearance
+  x_axis:
+    title: false
+  y_left_axis:
+    title: false
+dashboards:
+  - id: dragos-asset-inventory
+    minimum_kibana_version: '9.4.0'
+    name: '[Logs Dragos] Asset Inventory'
+    description: >-
+      Current Dragos Platform asset inventory from the latest assets transform: devices by Purdue level, zone, OT or IT, class, type and manufacturer, hardware models and firmware versions, the newest devices and the devices no Dragos sensor has seen for over 7 days. Shows devices listed in a snapshot of the last 3 days and ignores the dashboard time range.
+    time_range:
+      from: now-3d
+      to: now
+    settings: *settings
+    filters: *filters
+    controls:
+      - type: options
+        label: SiteStore
+        width: small
+        data_view: logs-*
+        field: dragos.asset.sitestore
+      - type: options
+        label: Zone
+        width: small
+        data_view: logs-*
+        field: dragos.asset.zone.name
+      - type: options
+        label: Purdue level
+        width: small
+        data_view: logs-*
+        field: dragos.asset.pera_level
+      - type: options
+        label: OT device
+        width: small
+        data_view: logs-*
+        field: dragos.asset.is_ot
+      - type: options
+        label: Device class
+        width: small
+        data_view: logs-*
+        field: dragos.asset.class
+    panels:
+      - title: ''
+        hide_title: true
+        size: {w: 48, h: 5}
+        markdown:
+          content: |-
+            **Overview**
+
+            The current Dragos Platform asset inventory. Each device counts once per SiteStore, so collect each SiteStore in only one namespace. The host ID is `<SiteStore host>/<asset ID>`. The integration collects the full inventory in every run (every 24 hours by default), and a device that is not listed in a snapshot for 3 days drops out of this view. Purdue (PERA) levels: 0 process, 1 basic control, 2 supervisory control, 3 site operations, 3.5 DMZ, 4 and 5 enterprise. Each breakdown counts only the devices that have its value, and empty table cells show `-`. Devices without a last-seen time are not counted or listed as not seen for over 7 days.
+      - title: ''
+        hide_title: true
+        size: {w: 8, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-dragos_latest.asset
+            | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+            | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+            | STATS devices = COUNT(*)
+          primary:
+            field: devices
+            label: Devices
+      - title: ''
+        hide_title: true
+        size: {w: 8, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-dragos_latest.asset
+            | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+            | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+            | WHERE dragos.asset.is_ot == true
+            | STATS devices = COUNT(*)
+          primary:
+            field: devices
+            label: OT devices
+      - title: ''
+        hide_title: true
+        size: {w: 8, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-dragos_latest.asset
+            | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+            | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+            | WHERE dragos.asset.is_ot == false
+            | STATS devices = COUNT(*)
+          primary:
+            field: devices
+            label: IT devices
+      - title: ''
+        hide_title: true
+        size: {w: 8, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-dragos_latest.asset
+            | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+            | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+            | STATS sitestores = COUNT_DISTINCT(dragos.asset.sitestore)
+          primary:
+            field: sitestores
+            label: SiteStores
+      - title: ''
+        hide_title: true
+        size: {w: 8, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-dragos_latest.asset
+            | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+            | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+            | WHERE dragos.asset.zone.name IS NOT NULL
+            | EVAL zone = CONCAT(dragos.asset.sitestore, "/", dragos.asset.zone.name)
+            | STATS zones = COUNT_DISTINCT(zone)
+          primary:
+            field: zones
+            label: Zones
+      - title: ''
+        hide_title: true
+        description: >-
+          Devices still listed in the Dragos inventory that no Dragos sensor has seen for over 7 days (lastSeenAt). Devices without a last-seen time are not counted.
+        size: {w: 8, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-dragos_latest.asset
+            | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+            | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+            | WHERE dragos.asset.last_seen_at < NOW() - 7 days
+            | STATS devices = COUNT(*)
+          primary:
+            field: devices
+            label: Not seen for over 7 days
+      - title: Purdue levels and zones
+        section:
+          panels:
+            - title: Devices by Purdue level
+              description: >-
+                Purdue (PERA) level that Dragos assigns to the device: 0 process, 1 basic control, 2 supervisory control, 3 site operations, 3.5 DMZ, 4 and 5 enterprise. Each bar is split into OT and IT devices, and Not classified counts the devices that Dragos has not classified as OT or IT. Only devices that have a Purdue level are counted.
+              size: {w: 24, h: 17}
+              esql:
+                type: bar
+                time_field: ''
+                color:
+                  palette: default
+                appearance: *xy_appearance
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE dragos.asset.pera_level IS NOT NULL
+                  | EVAL pera = dragos.asset.pera_level
+                  | EVAL level = CASE(pera == 0, "0 – Process", pera == 1, "1 – Basic control", pera == 2, "2 – Supervisory control", pera == 3, "3 – Site operations", pera == 3.5, "3.5 – DMZ", pera == 4, "4 – Enterprise", pera == 5, "5 – Enterprise", TO_STRING(pera))
+                  | EVAL network = CASE(dragos.asset.is_ot == true, "OT", dragos.asset.is_ot == false, "IT", "Not classified")
+                  | STATS devices = COUNT(*) BY level, network
+                  | SORT level ASC, network ASC
+                dimension:
+                  field: level
+                  label: Purdue level
+                breakdown:
+                  field: network
+                  label: OT or IT
+                metrics:
+                  - field: devices
+                    label: Devices
+                legend:
+                  visible: show
+                  position: bottom
+            - title: Top 10 zones
+              description: >-
+                Dragos zones, one row for each zone on each SiteStore. Only devices that have a zone are counted. OT and IT devices do not add up to all devices when some devices are not classified.
+              size: {w: 24, h: 17}
+              esql:
+                type: datatable
+                time_field: ''
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE dragos.asset.zone.name IS NOT NULL
+                  | STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), it = SUM(CASE(dragos.asset.is_ot == false, 1, 0)) BY zone = dragos.asset.zone.name, sitestore = dragos.asset.sitestore
+                  | SORT devices DESC, zone ASC, sitestore ASC
+                  | LIMIT 10
+                breakdowns:
+                  - field: zone
+                    label: Zone
+                  - field: sitestore
+                    label: SiteStore
+                    appearance:
+                      width: 280
+                metrics:
+                  - field: devices
+                    label: Devices
+                  - field: ot
+                    label: OT devices
+                  - field: it
+                    label: IT devices
+      - title: Device classes and vendors
+        section:
+          panels:
+            - title: Top 10 device classes
+              description: >-
+                Dragos asset class, for example Controller or Network Device. Only devices that have a class are counted.
+              size: {w: 32, h: 12}
+              esql:
+                type: bar
+                time_field: ''
+                color:
+                  palette: default
+                appearance: *xy_appearance
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE dragos.asset.class IS NOT NULL
+                  | STATS devices = COUNT(*) BY class = dragos.asset.class
+                  | SORT devices DESC, class ASC
+                  | LIMIT 10
+                dimension:
+                  field: class
+                  label: Class
+                metrics:
+                  - field: devices
+                    label: Devices
+                legend:
+                  visible: hide
+            - title: Baselined devices
+              description: >-
+                Whether Dragos has baselined the device (isBaselined). Only devices that have the flag are counted.
+              size: {w: 16, h: 12}
+              esql:
+                type: pie
+                time_field: ''
+                color:
+                  palette: default
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE dragos.asset.baselined IS NOT NULL
+                  | EVAL baseline = CASE(dragos.asset.baselined, "Baselined", "Not baselined")
+                  | STATS devices = COUNT(*) BY baseline
+                  | SORT devices DESC
+                  | LIMIT 5
+                metrics:
+                  - field: devices
+                    label: Devices
+                breakdowns:
+                  - field: baseline
+                    label: Baseline
+                appearance:
+                  donut: medium
+                legend:
+                  visible: show
+            - title: Top 10 device types
+              description: >-
+                Dragos device type, for example PLC or Remote Terminal Unit. Only devices that have a type are counted.
+              size: {w: 24, h: 17}
+              esql:
+                type: datatable
+                time_field: ''
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE host.type IS NOT NULL
+                  | STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), classes = VALUES(dragos.asset.class) BY type = host.type
+                  | EVAL classes = COALESCE(MV_CONCAT(MV_SORT(classes), ", "), "-")
+                  | SORT devices DESC, type ASC
+                  | LIMIT 10
+                breakdowns:
+                  - field: type
+                    label: Type
+                  - field: classes
+                    label: Class
+                metrics:
+                  - field: devices
+                    label: Devices
+                  - field: ot
+                    label: OT devices
+            - title: Top 10 manufacturers
+              description: >-
+                Hardware vendor of the device, or the Dragos vendor when the hardware vendor is not known. Only devices that have a manufacturer are counted.
+              size: {w: 24, h: 17}
+              esql:
+                type: datatable
+                time_field: ''
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE device.manufacturer IS NOT NULL
+                  | STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), models = COUNT_DISTINCT(device.model.identifier) BY manufacturer = device.manufacturer
+                  | SORT devices DESC, manufacturer ASC
+                  | LIMIT 10
+                breakdowns:
+                  - field: manufacturer
+                    label: Manufacturer
+                metrics:
+                  - field: devices
+                    label: Devices
+                  - field: ot
+                    label: OT devices
+                  - field: models
+                    label: Hardware models
+      - title: New and silent devices
+        section:
+          panels:
+            - title: Devices not seen for over 7 days (up to 100)
+              description: >-
+                Devices still listed in the Dragos inventory that no Dragos sensor has seen for over 7 days (lastSeenAt), longest first. Devices without a last-seen time are not listed.
+              size: {w: 48, h: 18}
+              esql:
+                type: datatable
+                time_field: ''
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE dragos.asset.last_seen_at < NOW() - 7 days
+                  | SORT dragos.asset.last_seen_at ASC, host.id ASC
+                  | LIMIT 100
+                  | EVAL pera = dragos.asset.pera_level
+                  | EVAL host.name = COALESCE(host.name, "-"), host.ip = COALESCE(MV_CONCAT(TO_STRING(host.ip), ", "), "-"), host.mac = COALESCE(MV_CONCAT(host.mac, ", "), "-"), host.type = COALESCE(host.type, "-"), zone = COALESCE(dragos.asset.zone.name, "-"), device.manufacturer = COALESCE(device.manufacturer, "-"), purdue = CASE(pera IS NULL, "-", pera == FLOOR(pera), TO_STRING(TO_INTEGER(pera)), TO_STRING(pera)), network = CASE(dragos.asset.is_ot == true, "OT", dragos.asset.is_ot == false, "IT", "-")
+                  | KEEP dragos.asset.last_seen_at, host.name, host.id, host.ip, host.mac, host.type, zone, device.manufacturer, purdue, network
+                breakdowns:
+                  - field: dragos.asset.last_seen_at
+                    label: Last seen
+                    appearance:
+                      width: 225
+                  - field: host.name
+                    label: Device
+                    appearance:
+                      width: 320
+                  - field: host.id
+                    label: Host ID
+                    appearance:
+                      width: 250
+                  - field: host.ip
+                    label: IP addresses
+                  - field: host.mac
+                    label: MAC addresses
+                  - field: host.type
+                    label: Type
+                  - field: zone
+                    label: Zone
+                  - field: device.manufacturer
+                    label: Manufacturer
+                  - field: purdue
+                    label: Purdue level
+                    appearance:
+                      width: 110
+                  - field: network
+                    label: OT or IT
+                    appearance:
+                      width: 90
+                paging:
+                  enabled: true
+                  page_size: 10
+            - title: Newest 50 devices
+              description: >-
+                Devices by the time Dragos created the asset record (createdAt), newest first.
+              size: {w: 48, h: 18}
+              esql:
+                type: datatable
+                time_field: ''
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE dragos.asset.created_at IS NOT NULL
+                  | SORT dragos.asset.created_at DESC, host.id ASC
+                  | LIMIT 50
+                  | EVAL pera = dragos.asset.pera_level
+                  | EVAL host.name = COALESCE(host.name, "-"), host.ip = COALESCE(MV_CONCAT(TO_STRING(host.ip), ", "), "-"), host.mac = COALESCE(MV_CONCAT(host.mac, ", "), "-"), host.type = COALESCE(host.type, "-"), zone = COALESCE(dragos.asset.zone.name, "-"), device.manufacturer = COALESCE(device.manufacturer, "-"), purdue = CASE(pera IS NULL, "-", pera == FLOOR(pera), TO_STRING(TO_INTEGER(pera)), TO_STRING(pera)), network = CASE(dragos.asset.is_ot == true, "OT", dragos.asset.is_ot == false, "IT", "-")
+                  | KEEP dragos.asset.created_at, host.name, host.id, host.ip, host.mac, host.type, zone, device.manufacturer, purdue, network
+                breakdowns:
+                  - field: dragos.asset.created_at
+                    label: First seen
+                    appearance:
+                      width: 225
+                  - field: host.name
+                    label: Device
+                    appearance:
+                      width: 320
+                  - field: host.id
+                    label: Host ID
+                    appearance:
+                      width: 250
+                  - field: host.ip
+                    label: IP addresses
+                  - field: host.mac
+                    label: MAC addresses
+                  - field: host.type
+                    label: Type
+                  - field: zone
+                    label: Zone
+                  - field: device.manufacturer
+                    label: Manufacturer
+                  - field: purdue
+                    label: Purdue level
+                    appearance:
+                      width: 110
+                  - field: network
+                    label: OT or IT
+                    appearance:
+                      width: 90
+                paging:
+                  enabled: true
+                  page_size: 10
+      - title: Hardware and firmware
+        section:
+          panels:
+            - title: Top 20 hardware models and firmware versions
+              description: >-
+                One row for each manufacturer, model and firmware version. Only devices that have a hardware model or a firmware version are counted. Last seen is the latest time a Dragos sensor saw one of the devices.
+              size: {w: 48, h: 18}
+              esql:
+                type: datatable
+                time_field: ''
+                query: |
+                  FROM logs-dragos_latest.asset
+                  | WHERE data_stream.dataset == "dragos.asset" AND labels.is_transform_source == "false"
+                  | WHERE event.kind == "asset" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days
+                  | WHERE device.model.identifier IS NOT NULL OR dragos.asset.hardware.firmware_version IS NOT NULL
+                  | STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), last_seen = MAX(dragos.asset.last_seen_at) BY manufacturer = device.manufacturer, model = device.model.identifier, firmware = dragos.asset.hardware.firmware_version
+                  | EVAL manufacturer = COALESCE(manufacturer, "-"), model = COALESCE(model, "-"), firmware = COALESCE(firmware, "-")
+                  | SORT devices DESC, manufacturer ASC, model ASC, firmware ASC
+                  | LIMIT 20
+                breakdowns:
+                  - field: manufacturer
+                    label: Manufacturer
+                  - field: model
+                    label: Model
+                  - field: firmware
+                    label: Firmware version
+                  - field: last_seen
+                    label: Last seen
+                metrics:
+                  - field: devices
+                    label: Devices
+                  - field: ot
+                    label: OT devices
+                paging:
+                  enabled: true
+                  page_size: 10

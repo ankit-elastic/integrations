@@ -14,6 +14,21 @@ services:
       - http-server
       - --addr=:8090
       - --config=/files/config-notification.yml
+  # Mock of the Dragos Platform Asset Service for the CEL input of the asset
+  # data stream.
+  dragos-asset-api:
+    image: docker.elastic.co/observability/stream:v0.25.0
+    hostname: dragos-asset-api
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-asset.yml
   # Syslog senders for the TCP, TLS and UDP inputs. Each sends every line of
   # the four sample_logs files (15 CEF and 4 quoted key="value" notifications):
   # - dragos-notification-cef-sentinel-template.log (10 lines): real Dragos lab

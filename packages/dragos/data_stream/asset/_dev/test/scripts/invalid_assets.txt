@@ -1,0 +1,154 @@
+# Assets that cannot be fully mapped:
+#
+# 0-4. No usable asset or snapshot: no id, a non-numeric id, an asset that is a
+#      string or a list, no snapshot. Each is rejected as a pipeline_error with
+#      event.original kept and no dragos or host fields, never an empty asset.
+# 5-6. JSON that is not a wrapper, and text that is not JSON: pipeline_error.
+# 7.   Values of the wrong type (host.pera_level, host.is_ot, host.type, tags,
+#      host.zone.id, isBaselined, an invalid IP, createdAt, lastSeenAt) are
+#      removed and reported in error.message; the asset is still indexed as an
+#      entity with everything else mapped.
+# 8.   A lastSeenAt that does not parse is removed and reported; the entity
+#      has no last_activity.
+# 9.   A snapshot.started that does not parse is a pipeline_error.
+# 10.  Malformed IP addresses, IPv6 ones that a loose check would let through
+#      (too many groups, a group of more than 4 hex digits, two "::", an
+#      invalid embedded IPv4): each is removed and reported in error.message,
+#      and the valid addresses of the same asset are kept in host.ip and
+#      related.ip (the ip field would reject the whole list otherwise).
+#
+# This is a script test because the pipeline test runner treats any
+# error.message as a failure and cannot expect one.
+
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+
+install_pipelines -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT}
+! stderr .
+
+simulate -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT} default data.json
+! stderr .
+cp stdout got.json
+
+exec jq -s 'length' got.json
+stdout '^11$'
+
+# 0-6 and 9: pipeline_error, original kept, nothing mapped.
+exec jq -s '[.[0,1,2,3,4,5,6,9] | (.event.kind == "pipeline_error" and (.event.original | type) == "string" and (has("dragos") or has("host") or has("_tmp")) == false and (.tags | index("preserve_original_event") != null))] | all' got.json
+stdout '^true$'
+exec jq -s -r '.[0].error.message[]' got.json
+stdout 'Dragos asset has no numeric id'
+exec jq -s -r '.[1].error.message[]' got.json
+stdout 'Dragos asset has no numeric id'
+exec jq -s -r '.[2].error.message[]' got.json
+stdout 'not a Dragos asset event'
+exec jq -s -r '.[3].error.message[]' got.json
+stdout 'not a Dragos asset event'
+exec jq -s -r '.[4].error.message[]' got.json
+stdout 'no snapshot.started and snapshot.sitestore'
+exec jq -s -r '.[5].error.message[]' got.json
+stdout 'not a Dragos asset event'
+exec jq -s -r '.[6].error.message[]' got.json
+stdout 'with tag .json_event_original. in pipeline'
+exec jq -s -r '.[9].error.message[]' got.json
+stdout 'with tag .date_snapshot_started_to_timestamp. in pipeline'
+
+# 7: indexed as an asset, each wrong value removed and reported.
+exec jq -s -r '.[7] | "\(.event.kind)|\(.host.id)|\(.host.name)|\(.host.ip | join(","))"' got.json
+stdout '^asset\|sitestore.example.com/601\|example-601\|198.51.100.5$'
+exec jq -s '.[7] | [(.dragos.asset | has("pera_level", "is_ot", "baselined", "tags", "created_at")), (.dragos.asset.zone | has("id")), (.host | has("type"))] | any' got.json
+stdout '^false$'
+exec jq -s -r '.[7].error.message | length' got.json
+stdout '^10$'
+exec jq -s -r '.[7].error.message[]' got.json
+stdout 'attribute .host.pera_level. is string .high., expected a number'
+stdout 'attribute .host.is_ot. is string .maybe., expected a boolean'
+stdout 'attribute .host.type. is number, expected a string'
+stdout 'attribute .tags. is number, expected an array of strings'
+stdout 'attribute .host.zone.id. is string, expected a whole number'
+stdout 'attribute .isBaselined. is number .3., expected a boolean'
+stdout 'address .999.1.1.1. is not an IP address'
+stdout 'address .not-an-ip. is not an IP address'
+stdout 'with tag .date_created_at. in pipeline'
+stdout 'lastSeenAt is number, expected a date string'
+exec jq -s '.[7].tags | index("preserve_original_event") != null' got.json
+stdout '^true$'
+exec jq -s '.[7] | has("_tmp")' got.json
+stdout '^false$'
+
+# 8: bad lastSeenAt removed and reported.
+exec jq -s -r '.[8] | "\(.event.kind)|\(.host.entity.id)"' got.json
+stdout '^asset\|sitestore.example.com/601$'
+exec jq -s '.[8] | (.dragos.asset | has("last_seen_at")) or (.host.entity | has("lifecycle"))' got.json
+stdout '^false$'
+exec jq -s -r '.[8].error.message[]' got.json
+stdout 'with tag .date_last_seen_at. in pipeline'
+
+# 10: each malformed address removed and reported, the valid ones kept.
+exec jq -s -r '.[10] | "\(.event.kind)|\(.host.ip | join(","))|\(.related.ip | join(","))"' got.json
+stdout '^asset\|198.51.100.10,2001:db8::10,::ffff:198.51.100.11,fe80::12\|198.51.100.10,2001:db8::10,::ffff:198.51.100.11,fe80::12$'
+exec jq -s -r '.[10].error.message | length' got.json
+stdout '^10$'
+exec jq -s -r '.[10].error.message[]' got.json
+stdout '^address .12345::1. is not an IP address: ignored$'
+stdout '^address .1:2:3:4:5:6:7:8:9. is not an IP address: ignored$'
+stdout '^address .::ffff:999\.1\.1\.1. is not an IP address: ignored$'
+stdout '^address .1::2::3. is not an IP address: ignored$'
+stdout '^address .:1::. is not an IP address: ignored$'
+stdout '^address .1:2:3:4:5:6:7:8::. is not an IP address: ignored$'
+stdout '^address .1\.2\.3\.4::. is not an IP address: ignored$'
+stdout '^address .2001:db8:::1. is not an IP address: ignored$'
+stdout '^address .1:2:3:4:5:6:7. is not an IP address: ignored$'
+stdout '^address .2001:db8::g. is not an IP address: ignored$'
+! stdout 'convert_host_ip'
+
+uninstall_pipelines -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT}
+! stderr .
+
+-- data.json --
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"2026-01-15T02:00:00Z\",\"sitestore\":\"sitestore.example.com\"},\"asset\":{\"attributes\":{\"host.name\":\"example-601\"},\"lastSeenAt\":\"2025-03-02T11:00:00.000Z\",\"addresses\":[]}}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"2026-01-15T02:00:00Z\",\"sitestore\":\"sitestore.example.com\"},\"asset\":{\"id\":\"abc\",\"attributes\":{\"host.name\":\"example-601\"},\"lastSeenAt\":\"2025-03-02T11:00:00.000Z\",\"addresses\":[]}}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"2026-01-15T02:00:00Z\",\"sitestore\":\"sitestore.example.com\"},\"asset\":\"not an object\"}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"2026-01-15T02:00:00Z\",\"sitestore\":\"sitestore.example.com\"},\"asset\":[1,2]}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"asset\":{\"id\":601,\"attributes\":{\"host.name\":\"example-601\"},\"lastSeenAt\":\"2025-03-02T11:00:00.000Z\",\"addresses\":[]}}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"foo\":\"bar\"}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\": {\"started"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"2026-01-15T02:00:00Z\",\"sitestore\":\"sitestore.example.com\"},\"asset\":{\"id\":601,\"attributes\":{\"host.name\":\"example-601\",\"host.pera_level\":\"high\",\"host.is_ot\":\"maybe\",\"host.type\":5,\"tags\":7,\"host.ip\":[\"198.51.100.5\",\"999.1.1.1\",\"not-an-ip\"],\"host.zone.id\":\"six\",\"isBaselined\":3},\"lastSeenAt\":12,\"addresses\":[],\"createdAt\":\"yesterday\"}}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"2026-01-15T02:00:00Z\",\"sitestore\":\"sitestore.example.com\"},\"asset\":{\"id\":601,\"attributes\":{\"host.name\":\"example-601\"},\"lastSeenAt\":\"2025-13-45T99:00:00Z\",\"addresses\":[]}}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"last tuesday\",\"sitestore\":\"sitestore.example.com\"},\"asset\":{\"id\":601,\"attributes\":{\"host.name\":\"example-601\"},\"lastSeenAt\":\"2025-03-02T11:00:00.000Z\",\"addresses\":[]}}"
+}
+{
+ "@timestamp": "2026-01-01T00:00:00.000Z",
+ "message": "{\"snapshot\":{\"started\":\"2026-01-15T02:00:00Z\",\"sitestore\":\"sitestore.example.com\"},\"asset\":{\"id\":602,\"attributes\":{\"host.name\":\"example-602\"},\"lastSeenAt\":\"2025-03-02T11:00:00.000Z\",\"addresses\":[{\"id\":1,\"type\":\"IP\",\"value\":\"198.51.100.10\",\"associatedAtTimeOfRequest\":true},{\"id\":2,\"type\":\"IP\",\"value\":\"12345::1\",\"associatedAtTimeOfRequest\":true},{\"id\":3,\"type\":\"IP\",\"value\":\"2001:db8::10\",\"associatedAtTimeOfRequest\":true},{\"id\":4,\"type\":\"IP\",\"value\":\"1:2:3:4:5:6:7:8:9\",\"associatedAtTimeOfRequest\":true},{\"id\":5,\"type\":\"IP\",\"value\":\"::ffff:999.1.1.1\",\"associatedAtTimeOfRequest\":true},{\"id\":6,\"type\":\"IP\",\"value\":\"::ffff:198.51.100.11\",\"associatedAtTimeOfRequest\":true},{\"id\":7,\"type\":\"IP\",\"value\":\"1::2::3\",\"associatedAtTimeOfRequest\":true},{\"id\":8,\"type\":\"IP\",\"value\":\":1::\",\"associatedAtTimeOfRequest\":true},{\"id\":9,\"type\":\"IP\",\"value\":\"1:2:3:4:5:6:7:8::\",\"associatedAtTimeOfRequest\":true},{\"id\":10,\"type\":\"IP\",\"value\":\"1.2.3.4::\",\"associatedAtTimeOfRequest\":true},{\"id\":11,\"type\":\"IP\",\"value\":\"2001:db8:::1\",\"associatedAtTimeOfRequest\":true},{\"id\":12,\"type\":\"IP\",\"value\":\"1:2:3:4:5:6:7\",\"associatedAtTimeOfRequest\":true},{\"id\":13,\"type\":\"IP\",\"value\":\"2001:db8::g\",\"associatedAtTimeOfRequest\":true},{\"id\":14,\"type\":\"IP\",\"value\":\"fe80::12%eth0\",\"associatedAtTimeOfRequest\":true}]}}"
+}

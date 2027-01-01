@@ -4,32 +4,35 @@
 
 ## Overview
 
-The Dragos integration for Elastic collects notifications from the [Dragos Platform](https://www.dragos.com/cybersecurity-platform/), an operational technology (OT) and industrial control system (ICS) network monitoring and threat detection platform.
+The Dragos integration for Elastic collects notifications and the asset inventory from the [Dragos Platform](https://www.dragos.com/cybersecurity-platform/), an operational technology (OT) and industrial control system (ICS) network monitoring and threat detection platform.
 
 Notifications are the alerts that a Dragos SiteStore raises. Detections, such as Communication and Network Analytic notifications, are classified by the Dragos detection quadrants (Configuration, Modeling, Indicator, and Threat Behavior) and mapped to MITRE ATT&CK for ICS. The SiteStore also raises Baseline notifications and System notifications about the platform itself.
 
 ### Compatibility
 
-- Dragos Platform 2.x, through the Notification Service API v2 and the Dragos Platform syslog integration. Compatibility with Dragos Platform 3.x has not been confirmed.
+- Dragos Platform 2.x, through the Notification Service API v2, the Asset Service API v4, and the Dragos Platform syslog integration. Compatibility with Dragos Platform 3.x has not been confirmed.
 - On-premises SiteStores and Dragos-hosted SiteStores (`https://<tenant>.cxc.dragos.cloud`). Collection from a CentralStore has not been confirmed.
 - Elastic Stack 9.4.0 or later.
 
 ### How it works
 
-The integration offers two collection methods. Both write to the `notification` data stream and map to the same Elastic Common Schema (ECS) fields:
+The integration offers two collection methods for notifications. Both write to the `notification` data stream and map to the same Elastic Common Schema (ECS) fields:
 
 - REST API: Elastic Agent polls the Dragos Platform Notification Service API, with HTTP Basic authentication that uses an API key ID and secret, and collects each new notification with all its details. This method is on by default.
 - Syslog: the Dragos Platform sends notifications that match a notification rule to Elastic Agent over TLS, TCP, or UDP, in Common Event Format (CEF) or as quoted key-value pairs. Syslog messages carry the fields chosen in the Dragos syslog template. This method is off by default.
 
 Use the REST API method unless the Elastic Agent cannot reach the SiteStore, for example in a segmented OT network. In that case, use syslog.
 
+Assets are collected only through the REST API, with the same API key. Each run, once a day by default, reads the whole asset inventory into the `asset` data stream, and the `latest_asset` transform keeps the current state of each device.
+
 ## What data does this integration collect?
 
 The Dragos integration collects the following data:
 
 - `notification`: Dragos Platform notifications, including severity, detection quadrant, detector, MITRE ATT&CK for ICS tactics and techniques, and the source and destination assets with their IP addresses, MAC addresses, and host names.
+- `asset`: the Dragos Platform asset inventory of devices, such as controllers and workstations, with their addresses, operating system, zone, Purdue (PERA) level, vendor, hardware, and firmware.
 
-The REST API also returns information that syslog cannot send: the notification state, count, first and last seen times, sensors, the asset type, class, vendor, OT flag, and Purdue (PERA) level, and the MITRE ATT&CK IDs and reference links. The field `dragos.notification.format` records how each document arrived: `api` (REST API), `cef` (syslog in CEF), or `kv` (syslog as quoted key-value pairs).
+For notifications, the REST API also returns information that syslog cannot send: the notification state, count, first and last seen times, sensors, the asset type, class, vendor, OT flag, and Purdue (PERA) level, and the MITRE ATT&CK IDs and reference links. The field `dragos.notification.format` records how each document arrived: `api` (REST API), `cef` (syslog in CEF), or `kv` (syslog as quoted key-value pairs).
 
 ### Supported use cases
 
@@ -38,19 +41,21 @@ Use this integration to:
 - Correlate OT and ICS detections from Dragos with IT security data in Elastic Security.
 - Investigate Dragos notifications as external alerts in Elastic Security.
 - Track Dragos notifications by severity, detection quadrant, MITRE ATT&CK for ICS tactic, and asset in the **[Logs Dragos] Notifications** dashboard.
+- Keep a current inventory of OT and IT devices in the **[Logs Dragos] Asset Inventory** dashboard.
 
 ## What do I need to use this integration?
 
 From Dragos:
 
 - A Dragos Platform SiteStore, on-premises or Dragos-hosted.
-- For the REST API method, an API key whose user has the `notification:read` permission (NotificationRead). To also collect System notifications, the user needs the `notification:system:read` permission (NotificationSystemType). Elastic Agent must reach the SiteStore over HTTPS (port 443, unless the URL sets another port).
+- For the REST API method, an API key whose user has the `notification:read` permission (NotificationRead). To also collect System notifications, the user needs the `notification:system:read` permission (NotificationSystemType). To collect assets, the user needs the `asset:read` permission (AssetRead). Elastic Agent must reach the SiteStore over HTTPS (port 443, unless the URL sets another port).
 - For the syslog method, administrator access to the Dragos Platform syslog integration and notification rules. The SiteStore must reach the Elastic Agent host on the listen port (default `9591`).
 
 From Elastic:
 
 - An Elastic Stack deployment at version 9.4.0 or later: Elastic Cloud Hosted, Elastic Cloud Serverless, or self-managed.
 - For the syslog method, an Elastic Agent enrolled in Fleet on a host that the SiteStore can reach.
+- For assets, a deployment that meets the [transform requirements](https://www.elastic.co/docs/explore-analyze/transforms/transform-setup). The integration installs and starts the `latest_asset` transform.
 
 ## How do I deploy this integration?
 
@@ -77,7 +82,7 @@ Set up the collection method that you plan to use.
 #### Create an API key for the REST API
 
 1. In the Dragos Platform, go to **Admin** → **SiteStore Management** → **Authentication Providers** and turn on **API Key Access**. API key access is turned off by default.
-2. Create a user, or use an existing service user, with a role that has the `notification:read` permission, and `notification:system:read` for System notifications. An API key has the permissions of the user it belongs to.
+2. Create a user, or use an existing service user, with a role that has the `notification:read` permission, `notification:system:read` for System notifications, and `asset:read` for assets. An API key has the permissions of the user it belongs to.
 3. Go to **Admin** → **Users**, select the user, and select **+ ADD NEW API KEY**. Enter a name and select **GENERATE KEY**.
 4. Copy the **API Key ID** and the **API Key Secret**. The secret is shown only once. If you lose it, delete the API key and generate a new one.
 
@@ -91,7 +96,7 @@ Set up the collection method that you plan to use.
    - **Message Format**: **RFC 5424 Modern Syslog**.
    - **Message Delimiter**: **Use newline delimiter for TCP and TLS streams**.
 3. Select **Next: Set Template** and set **Output Message Format** to **CEF**.
-4. In **Message**, enter the CEF template from the Dragos Syslog Integration Guide on the [Dragos customer portal](https://portal.dragos.com), as a single line. It must include at least `id`, `createdAt`, and the source and destination asset variables. The variables that the integration maps are listed in **Syslog template variables** in the Reference section. The following example template, written for this integration, includes all of them:
+4. In **Message**, enter the CEF template from the Dragos Syslog Integration Guide on the [Dragos customer portal](https://portal.dragos.com/), as a single line. It must include at least `id`, `createdAt`, and the source and destination asset variables. The variables that the integration maps are listed in **Syslog template variables** in the Reference section. The following example template, written for this integration, includes all of them:
 
    ```
    CEF:0|Dragos|Platform|2|notification|${summary}|#{severity}|id=#{id} type=#{type} source=#{source} detection_quad=#{detection_quad} detectorId=#{detectorId} matchedRuleId=#{matchedRuleId} originalSeverity=#{originalSeverity} reviewed=#{reviewed} createdAt=#{createdAt} occurredAt=#{occurredAt} attack_tactic=#{attack_tactic} attack_technique=#{attack_technique} src_asset_id=#{src_asset_id} src_asset_ip=#{src_asset_ip} src_asset_mac=#{src_asset_mac} src_asset_hostname=#{src_asset_hostname} src_asset_domain=#{src_asset_domain} dst_asset_id=#{dst_asset_id} dst_asset_ip=#{dst_asset_ip} dst_asset_mac=#{dst_asset_mac} dst_asset_hostname=#{dst_asset_hostname} dst_asset_domain=#{dst_asset_domain} asset_id=#{asset_id} asset_ip=#{asset_ip} asset_mac=#{asset_mac} asset_hostname=#{asset_hostname} asset_domain=#{asset_domain} content=#{content}
@@ -108,19 +113,19 @@ The integration accepts any CEF template that uses Dragos variable names or the 
 #### Vendor resources
 
 - [Dragos Platform](https://www.dragos.com/cybersecurity-platform/)
-- [Dragos customer portal](https://portal.dragos.com) (Dragos Platform documentation, sign-in required)
+- [Dragos customer portal](https://portal.dragos.com/) (Dragos Platform documentation, sign-in required)
 
 ### Set up steps in Kibana
 
 1. In Kibana, go to **Management** → **Integrations**, search for **Dragos**, and select **Add Dragos**.
 2. Configure the collection methods you use:
-   - REST API: in **Collect Dragos notifications via the Dragos Platform API**, enter the SiteStore **URL**, the **API Key ID**, and the **API Key Secret**. If the SiteStore uses a self-signed certificate, add its certificate authority in **SSL Configuration**. If you use only syslog, turn this input off.
+   - REST API: in **Collect Dragos data via the Dragos Platform API**, enter the SiteStore **URL**, the **API Key ID**, and the **API Key Secret**. If the SiteStore uses a self-signed certificate, add its certificate authority in **SSL Configuration**. The input collects notifications (**Dragos notifications via API**) and assets (**Dragos assets via API**). Both are on by default, and you can turn either off. If you use only syslog, turn this input off.
    - Syslog over TCP or TLS: turn on **Collect Dragos notifications via syslog (TCP/TLS)**. For TLS, add the server certificate and key in **SSL Configuration**.
    - Syslog over UDP: turn on **Collect Dragos notifications via syslog (UDP)**.
    - For either syslog input, change **Listen Address** from `localhost`, which accepts only connections from the Elastic Agent host itself, to an address that the SiteStore can reach, or to `0.0.0.0` for all interfaces. Set **Listen Port** to the port in the Dragos syslog server settings.
 3. Select **Save and continue**.
 
-Each setting shows its default and a description in Kibana. These REST API settings are the ones you are most likely to change:
+Each setting shows its default and a description in Kibana. These REST API settings for notifications are the ones you are most likely to change:
 
 - **Notification Filter** (default `type!='Baseline';type!='System'`): a FIQL filter added to every request. The default skips Baseline and System notifications. Clear it to collect every notification the API key can read.
 - **Initial Interval** (default `24h`): how far back the first run collects.
@@ -128,13 +133,19 @@ Each setting shows its default and a description in Kibana. These REST API setti
 - **Lag Time** (default `5s`, under **Advanced options**): each collection window ends this long before the current time, so that notifications the SiteStore is still processing are collected in the next window.
 - **Resource Rate Limit** (default `0.5` requests per second, under **Advanced options**): raise it only if your SiteStore can serve more requests.
 
+For assets:
+
+- **Interval** (default `24h`): how often the whole inventory is read. Keep it at `24h` or less. A shorter interval finds new devices sooner, but changes to an existing device appear once per UTC day, because documents of the same device from the same day share a document ID.
+- **Batch Size** (default `200`), **HTTP Client Timeout** (default `300s`), and **Resource Rate Limit** (default `0.5` requests per second), under **Advanced options**: the assets in each page, the time to wait for a page, and the request rate. Each page is one request.
+
 ### Validation
 
-1. For the REST API method, wait for the next poll. The first run collects the notifications created during the **Initial Interval**.
+1. For the REST API method, wait for the next poll. The first run collects the notifications created during the **Initial Interval**. The first asset run starts right away.
 2. For the syslog method, wait for a notification that matches your notification rule.
-3. In Kibana, go to **Discover**, select the `logs-*` data view, and filter on `data_stream.dataset : "dragos.notification"`. Confirm that documents appear.
+3. In Kibana, go to **Discover**, select the `logs-*` data view, and filter on `data_stream.dataset : "dragos.notification"` or `data_stream.dataset : "dragos.asset"`. Confirm that documents appear. For assets, add `labels.is_transform_source : "true"`, because the `logs-*` data view also matches the transform output.
 4. Check for documents with `error.message`. They report collection or parsing errors, which are described in the Troubleshooting section.
-5. Open the **[Logs Dragos] Notifications** dashboard.
+5. Go to **Stack Management** → **Transforms** and check that the `logs-dragos.latest_asset-default-0.1.0` transform is **Healthy**. `0.1.0` is the transform version, not the package version.
+6. Open the **[Logs Dragos] Notifications** and **[Logs Dragos] Asset Inventory** dashboards.
 
 ## Troubleshooting
 
@@ -142,15 +153,22 @@ For help with Elastic ingest tools, check [Common problems](https://www.elastic.
 
 ### REST API issues
 
-The REST API input writes request errors as documents with an `error.message` that starts with `GET /notifications/api/v2/notification:`.
+The REST API input writes request errors as documents with an `error.message` that starts with `GET /notifications/api/v2/notification:` for notifications, or with `POST /assets/api/v4/getAssets page <n>:` for assets.
 
 - Status `401`: the API Key ID or API Key Secret is wrong, or API key access is turned off in the SiteStore.
-- Status `403`: the user that owns the API key lacks the `notification:read` permission.
+- Status `403`: the user that owns the API key lacks the `notification:read` permission, or `asset:read` for assets. If you do not collect assets, turn off **Dragos assets via API**.
 - Certificate errors: add the SiteStore certificate authority in **SSL Configuration**. On-premises SiteStores often use a self-signed certificate.
 - Error `full page without a notification id above <id>`: the SiteStore returned a full page with no notification ID greater than the last one collected, which means that it did not apply the ID condition of the request. Collection stops instead of skipping notifications, and the next run tries the same page again. Contact Dragos support if the error repeats.
 - Notifications missing around poll boundaries: increase **Lag Time**, for example to `1m`, and check that the Elastic Agent host and the SiteStore keep accurate time.
 - Baseline or System notifications missing: clear **Notification Filter**. For System notifications, also give the API key user the `notification:system:read` permission.
 - The integration policy fails to save on Kibana 9.4.3 or 9.4.4: these versions cannot save a setting value that contains a double quote (`"`). Remove the double quote, for example from **Notification Filter**, where FIQL uses single quotes, or upgrade to Kibana 9.4.5 or later.
+
+### Asset issues
+
+- Error `bad response <n> of 5`: the SiteStore returned status `200` without a page of assets. The next run retries the page. The count is of bad responses without a good page between them (other errors, such as a `500`, do not reset it), and at 5 the next run starts a new snapshot.
+- Error `page without an asset id above <id>` or `requested page <n>, the server returned page <m>`: the SiteStore did not page as requested. The next run retries the page. Contact Dragos support if the error repeats.
+- The **[Logs Dragos] Asset Inventory** dashboard is empty or out of date: check that the transform is **Healthy** and that the `asset` data stream has documents with `event.kind: asset` from the last 3 days.
+- A device appears twice: changing the host in **URL** changes its `host.id`. The old document is removed after 3 days.
 
 ### Syslog issues
 
@@ -166,7 +184,17 @@ Each notification is collected once, when it is created. Later changes, such as 
 
 A first run over a long **Initial Interval** can return many notifications. One run requests at most 1,000 pages, which is 200,000 notifications at the default **Batch Size** of 200 and takes about 34 minutes at the default rate limit of 30 requests per minute. The next run continues from where the previous one stopped.
 
-The document ID is derived from the notification ID. Elasticsearch rejects a second copy of a notification only when both copies reach the same backing index. Copies collected by both methods, or after an index rollover, can be stored twice, so turn on only one method for each SiteStore. Because the document ID uses only the notification ID, give each SiteStore its own integration policy with a different namespace, so that notifications from different SiteStores are never rejected as duplicates of each other.
+The document ID is derived from the notification ID. Elasticsearch rejects a second copy of a notification only when both copies reach the same backing index. Copies collected by both methods, or after an index rollover, can be stored twice, so turn on only one method for each SiteStore. Because the document ID uses only the notification ID, give each SiteStore its own integration policy with a different namespace, so that notifications from different SiteStores are never rejected as duplicates of each other. Asset IDs are also unique only within one SiteStore, so the `host.id` of a device is `<SiteStore host>/<asset ID>`, with the host from the **URL**.
+
+Each asset run reads the whole inventory one page at a time and stores its position after each page, so after a failure the next run continues the same snapshot from the same page. A snapshot whose last page was read more than twice the **Interval** ago starts again from the first page. A snapshot that keeps reading pages is never restarted, however long it takes. At the defaults, 100,000 assets take about 17 minutes. One run reads at most 1,000 pages (200,000 assets at the default **Batch Size**), so raise **Batch Size** for larger inventories. The `asset` data stream keeps one document for each device for each UTC day of collection in each backing index.
+
+### Current asset inventory
+
+The `latest_asset` transform keeps the newest document for each device in each namespace in the `logs-dragos_latest.asset` alias, which the **[Logs Dragos] Asset Inventory** dashboard reads. Use the alias, not the `asset` data stream, to count devices.
+
+The `asset` data stream keeps the raw snapshots for 30 days, well beyond the 3 days that the transform needs, because each run adds a full copy of the inventory. On self-managed and Elastic Cloud Hosted deployments, the `logs-dragos.asset-default_policy` ILM policy rolls a backing index over after 30 days or 50 GB and deletes it 30 days after the rollover, so a document is kept for 30 to 60 days. To change this, edit the ILM policy. On Serverless, the data stream lifecycle keeps each backing index for 30 days after its rollover. To change this, use `PUT _data_stream/logs-dragos.asset-<namespace>/_lifecycle`.
+
+The transform removes a device that was not listed for 3 days, but only when it completes a checkpoint, which needs new asset documents. If collection fails or stops, the alias keeps old devices, so the dashboard shows only devices with an `@timestamp` in the last 3 days. Keep the asset **Interval** at `24h` or less, and fix collection failures within 2 days. The transform reads only documents with `event.kind: asset`, and not the cold or frozen data tiers.
 
 For more information on architectures that can be used for scaling this integration, check the [Ingest Architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures) documentation.
 
@@ -270,8 +298,9 @@ These APIs are used with this integration:
 | API | Request | Used by | Required permission |
 |---|---|---|---|
 | Dragos Platform Notification Service API v2 | `GET /notifications/api/v2/notification` with the `filter`, `sorts`, `pageSize`, and `pageNumber` query parameters | REST API input, `notification` data stream | `notification:read`, and `notification:system:read` for System notifications |
+| Dragos Platform Asset Service API v4 | `POST /assets/api/v4/getAssets` with `pageNumber`, `pageSize`, and a sort on `id` in the `pagination` object of the body | REST API input, `asset` data stream | `asset:read` |
 
-The Notification Service API reference is not public. Dragos customers can find the Dragos Platform documentation on the [Dragos customer portal](https://portal.dragos.com) (sign-in required). The syslog inputs do not use an API. The Dragos Platform sends notifications to Elastic Agent.
+The Notification Service and Asset Service API references are not public. Dragos customers can find the Dragos Platform documentation on the [Dragos customer portal](https://portal.dragos.com/) (sign-in required). The syslog inputs do not use an API. The Dragos Platform sends notifications to Elastic Agent.
 
 ### Syslog template variables
 
@@ -299,7 +328,7 @@ When a notification involves several assets, syslog sends their IP and MAC addre
 ### Vendor documentation links
 
 - [Dragos Platform](https://www.dragos.com/cybersecurity-platform/)
-- [Dragos customer portal](https://portal.dragos.com) (sign-in required)
+- [Dragos customer portal](https://portal.dragos.com/) (sign-in required)
 
 ### Data streams
 
@@ -558,6 +587,327 @@ An example event for `notification` looks as following:
 }
 ```
 
+#### asset
+
+The `asset` data stream provides the Dragos Platform asset inventory collected through the REST API. Collection requires the `asset:read` permission.
+
+##### asset fields
+
+**Exported fields**
+
+| Field | Description | Type |
+|---|---|---|
+| @timestamp | Date/time when the event originated. This is the date/time extracted from the event, typically representing when the event was generated by the source. If the event source has no original timestamp, this value is typically populated by the first time the event was received by the pipeline. Required field for all events. | date |
+| data_stream.dataset | The field can contain anything that makes sense to signify the source of the data. Examples include `nginx.access`, `prometheus`, `endpoint` etc. For data streams that otherwise fit, but that do not have dataset set we use the value "generic" for the dataset value. `event.dataset` should have the same value as `data_stream.dataset`. Beyond the Elasticsearch data stream naming criteria noted above, the `dataset` value has additional restrictions:   \* Must not contain `-`   \* No longer than 100 characters | constant_keyword |
+| data_stream.namespace | A user defined namespace. Namespaces are useful to allow grouping of data. Many users already organize their indices this way, and the data stream naming scheme now provides this best practice as a default. Many users will populate this field with `default`. If no value is used, it falls back to `default`. Beyond the Elasticsearch index naming criteria noted above, `namespace` value has the additional restrictions:   \* Must not contain `-`   \* No longer than 100 characters | constant_keyword |
+| data_stream.type | An overarching type for the data stream. Currently allowed values are "logs" and "metrics". We expect to also add "traces" and "synthetics" in the near future. | constant_keyword |
+| device.manufacturer | The vendor name of the device manufacturer. | keyword |
+| device.model.identifier | The machine readable identifier of the device model. | keyword |
+| device.serial_number | The unique serial number serves as a distinct identifier for each device, aiding in inventory management and device authentication. | keyword |
+| dragos.asset.address_ids | IDs of the current addresses of the asset. | long |
+| dragos.asset.baselined | Whether the asset is baselined (`isBaselined`). | boolean |
+| dragos.asset.class | Asset class, for example `Controller` or `Security Appliance` (`host.class`). | keyword |
+| dragos.asset.connected_assets | IDs of assets connected to this asset (parent and child assets, not traffic peers). | long |
+| dragos.asset.connected_root_device | Whether the asset is connected to a root device. | boolean |
+| dragos.asset.created_at | When Dragos created the asset record. | date |
+| dragos.asset.hardware.family | Hardware family. | keyword |
+| dragos.asset.hardware.firmware_version | Firmware version. | keyword |
+| dragos.asset.hardware.model | Hardware model. | keyword |
+| dragos.asset.hardware.serial | Hardware serial number. | keyword |
+| dragos.asset.hardware.series | Hardware series. | keyword |
+| dragos.asset.hardware.vendor | Hardware vendor. | keyword |
+| dragos.asset.id | Dragos asset ID. It is unique only within one Dragos server, so `host.id` adds the server. | long |
+| dragos.asset.is_ot | Whether Dragos classifies the asset as operational technology (`host.is_ot`). | boolean |
+| dragos.asset.labels | Customer-defined labels of the asset with the `labels.` prefix removed. Keys are chosen by the customer and may contain spaces, so the object is mapped as flattened. | flattened |
+| dragos.asset.last_seen_at | When a Dragos sensor last saw the asset. | date |
+| dragos.asset.network_ids | IDs of the networks the asset is associated with. | keyword |
+| dragos.asset.observer_ids | IDs of the Dragos sensors (midpoints) that observed the asset. | keyword |
+| dragos.asset.old_ids | IDs of assets that were merged into this one. | long |
+| dragos.asset.pera_level | Purdue Enterprise Reference Architecture level of the asset (`host.pera_level`). | float |
+| dragos.asset.sitestore | Host (and port, if any) of the configured Dragos Platform URL, in lower case. Added by the integration, not a Dragos field. | keyword |
+| dragos.asset.snapshot_started | Start of the inventory walk that produced the document. The same on every asset of one snapshot. | date |
+| dragos.asset.tags | Dragos asset tags, trimmed. Not the ECS `tags` field. | keyword |
+| dragos.asset.vendor | Vendor of the asset (`host.vendor`). | keyword |
+| dragos.asset.zone.id | Zone ID. | long |
+| dragos.asset.zone.name | Zone name. | keyword |
+| ecs.version | ECS version this event conforms to. `ecs.version` is a required field and must exist in all events. When querying across multiple indices -- which may conform to slightly different ECS versions -- this field lets integrations adjust to the schema version of the events. | keyword |
+| error.message | Error message. | match_only_text |
+| event.category | This is one of four ECS Categorization Fields, and indicates the second level in the ECS category hierarchy. `event.category` represents the "big buckets" of ECS categories. For example, filtering on `event.category:process` yields all events relating to process activity. This field is closely related to `event.type`, which is used as a subcategory. This field is an array. This will allow proper categorization of some events that fall in multiple categories. | keyword |
+| event.dataset | Name of the dataset. If an event source publishes more than one type of log or events (e.g. access log, error log), the dataset is used to specify which one the event comes from. It's recommended but not required to start the dataset name with the module name, followed by a dot, then the dataset name. | constant_keyword |
+| event.kind | This is one of four ECS Categorization Fields, and indicates the highest level in the ECS category hierarchy. `event.kind` gives high-level information about what type of information the event contains, without being specific to the contents of the event. For example, values of this field distinguish alert events from metric events. The value of this field can be used to inform how these kinds of events should be handled. They may warrant different retention, different access control, it may also help understand whether the data is coming in at a regular interval or not. | keyword |
+| event.module | Name of the module this data is coming from. If your monitoring agent supports the concept of modules or plugins to process events of a given source (e.g. Apache logs), `event.module` should contain the name of this module. | constant_keyword |
+| event.original | Raw text message of entire event. Used to demonstrate log integrity or where the full log message (before splitting it up in multiple parts) may be required, e.g. for reindex. This field is not indexed and doc_values are disabled. It cannot be searched, but it can be retrieved from `_source`. If users wish to override this and index this field, please see `Field data types` in the `Elasticsearch Reference`. | keyword |
+| event.type | This is one of four ECS Categorization Fields, and indicates the third level in the ECS category hierarchy. `event.type` represents a categorization "sub-bucket" that, when used along with the `event.category` field values, enables filtering events down to a level appropriate for single visualization. This field is an array. This will allow proper categorization of some events that fall in multiple event types. | keyword |
+| host.architecture | Operating system architecture. | keyword |
+| host.domain | Name of the domain of which the host is a member. For example, on Windows this could be the host's Active Directory domain or NetBIOS domain name. For Linux this could be the domain of the host's LDAP provider. | keyword |
+| host.entity.id | A unique identifier for the entity. When multiple identifiers exist, this should be the most stable and commonly used identifier that: 1) persists across the entity's lifecycle, 2) ensures uniqueness within its scope, 3) is commonly used for queries and correlation, and 4) is readily available in most observations (logs/events). For entities with dedicated field sets (for example, host, user), this value should match the corresponding \*.id field. Alternative identifiers (for example, ARNs values in AWS, URLs) can be preserved in the raw field. | keyword |
+| host.entity.last_seen_timestamp | Indicates the date/time when this entity was last "seen," usually based upon the last event/log that is initiated by this entity. | date |
+| host.entity.lifecycle.last_activity | Timestamp of the most recent action performed by or attributed to this entity (active use). Distinct from `entity.last_seen_timestamp`, which records when the entity was last observed in data; `last_activity` implies the entity was active, not only seen. Typically applicable to User, Host, and Service entities. | date |
+| host.entity.name | The name of the entity. The keyword field enables exact matches for filtering and aggregations, while the text field enables full-text search. For entities with dedicated field sets (for example, `host`), this field should mirrors the corresponding \*.name value. | keyword |
+| host.entity.name.text | Multi-field of `host.entity.name`. | match_only_text |
+| host.entity.source | The module or integration that provided this entity data (similar to event.module). | keyword |
+| host.entity.sub_type | The specific type designation for the entity as defined by its provider or system. This field provides more granular classification than the type field. Examples: `aws_s3_bucket`, `gcp_cloud_storage_bucket`, `azure_blob_container` would all map to entity type `bucket`.  `hardware` , `virtual` , `container` , `node` , `cloud_instance` would all map to entity type `host`. | keyword |
+| host.entity.type | A standardized high-level classification of the entity. This provides a normalized way to group similar entities across different providers or systems. Example values: `bucket`, `database`, `container`, `function`, `queue`, `host`, `user`, `application`, `session`, `cloud`, `orchestrator`, etc. If an entity is nested under a top-level namespace like `host` or `cloud`, or similar, its type array should include the matching value — for example, `host` or `cloud`. | keyword |
+| host.hostname | Hostname of the host. It normally contains what the `hostname` command returns on the host machine. | keyword |
+| host.id | Unique host id. As hostname is not always unique, use values that are meaningful in your environment. Example: The current usage of `beat.name`. | keyword |
+| host.ip | Host ip addresses. | ip |
+| host.mac | Host MAC addresses. The notation format from RFC 7042 is suggested: Each octet (that is, 8-bit byte) is represented by two [uppercase] hexadecimal digits giving the value of the octet as an unsigned integer. Successive octets are separated by a hyphen. | keyword |
+| host.name | Name of the host. It can contain what hostname returns on Unix systems, the fully qualified domain name (FQDN), or a name specified by the user. The recommended value is the lowercase FQDN of the host. | keyword |
+| host.os.family | OS family (such as redhat, debian, freebsd, windows). | keyword |
+| host.os.full | Operating system name, including the version or code name. | keyword |
+| host.os.full.text | Multi-field of `host.os.full`. | match_only_text |
+| host.os.kernel | Operating system kernel version as a raw string. | keyword |
+| host.os.name | Operating system name, without the version. | keyword |
+| host.os.name.text | Multi-field of `host.os.name`. | match_only_text |
+| host.os.platform | Operating system platform (such centos, ubuntu, windows). | keyword |
+| host.os.version | Operating system version as a raw string. | keyword |
+| host.type | Type of host. For Cloud providers this can be the machine type like `t2.medium`. If vm, this could be the container, for example, or other information meaningful in your environment. | keyword |
+| input.type | Type of filebeat input. | keyword |
+| labels.is_transform_source | Distinguishes between documents that are a source for a transform and documents that are an output of a transform, to facilitate easier filtering. | constant_keyword |
+| observer.product | The product name of the observer. | constant_keyword |
+| observer.vendor | Vendor name of the observer. | constant_keyword |
+| related.hosts | All hostnames or other host identifiers seen on your event. Example identifiers include FQDNs, domain names, workstation names, or aliases. | keyword |
+| related.ip | All of the IPs seen on your event. | ip |
 
 
+##### asset sample event
+
+An example event for `asset` looks as following:
+
+```json
+{
+    "@timestamp": "2026-12-31T10:39:10.000Z",
+    "agent": {
+        "ephemeral_id": "dab4911b-73b4-4d17-8d5c-be0a83ed5176",
+        "id": "9708816e-3cad-4967-bc77-755b384f0e7e",
+        "name": "elastic-agent-57432",
+        "type": "filebeat",
+        "version": "9.4.0"
+    },
+    "data_stream": {
+        "dataset": "dragos.asset",
+        "namespace": "62655",
+        "type": "logs"
+    },
+    "device": {
+        "manufacturer": "Schweitzer Engineering Laboratories (SEL)"
+    },
+    "dragos": {
+        "asset": {
+            "address_ids": [
+                390,
+                4666
+            ],
+            "class": "Controller",
+            "created_at": "2024-08-29T17:58:32.705Z",
+            "hardware": {
+                "vendor": "Schweitzer Engineering Laboratories (SEL)"
+            },
+            "id": 380,
+            "is_ot": true,
+            "labels": {
+                "AttributesLastObservedDate": "2024-09-05",
+                "ObservedBy": "example-sensor-01",
+                "VLAN": "777",
+                "hardware": {
+                    "fidelity": "0"
+                },
+                "macVendorShort": "Schweitz",
+                "zone_name": "RFC1918"
+            },
+            "last_seen_at": "2024-09-05T14:13:46.949Z",
+            "network_ids": "00000000-0000-4000-8000-000000000001",
+            "observer_ids": [
+                "00000000-0000-4000-8000-000000000002",
+                "00000000-0000-4000-8000-000000000004",
+                "00000000-0000-4000-8000-000000000005"
+            ],
+            "pera_level": 1,
+            "sitestore": "svc-dragos-asset-api:8090",
+            "snapshot_started": "2026-12-31T10:39:10.000Z",
+            "tags": [
+                "Controller",
+                "OT",
+                "Telnet",
+                "Remote Terminal Unit",
+                "DNP3 Outstation Device",
+                "Field Device"
+            ],
+            "zone": {
+                "id": 1,
+                "name": "RFC1918"
+            }
+        }
+    },
+    "ecs": {
+        "version": "9.5.0"
+    },
+    "elastic_agent": {
+        "id": "9708816e-3cad-4967-bc77-755b384f0e7e",
+        "snapshot": false,
+        "version": "9.4.0"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "host"
+        ],
+        "dataset": "dragos.asset",
+        "ingested": "2026-12-31T10:39:13Z",
+        "kind": "asset",
+        "module": "dragos",
+        "type": [
+            "info"
+        ]
+    },
+    "host": {
+        "entity": {
+            "id": "svc-dragos-asset-api/380",
+            "last_seen_timestamp": "2026-12-31T10:39:10.000Z",
+            "lifecycle": {
+                "last_activity": "2024-09-05T14:13:46.949Z"
+            },
+            "name": "Asset 380",
+            "source": "dragos",
+            "sub_type": "Remote Terminal Unit",
+            "type": [
+                "host"
+            ]
+        },
+        "id": "svc-dragos-asset-api/380",
+        "ip": [
+            "198.51.100.50"
+        ],
+        "mac": [
+            "00-00-5E-00-53-32"
+        ],
+        "name": "Asset 380",
+        "type": "Remote Terminal Unit"
+    },
+    "input": {
+        "type": "cel"
+    },
+    "labels": {
+        "is_transform_source": "true"
+    },
+    "observer": {
+        "product": "Platform",
+        "vendor": "Dragos"
+    },
+    "related": {
+        "hosts": [
+            "Asset 380",
+            "svc-dragos-asset-api/380"
+        ],
+        "ip": [
+            "198.51.100.50"
+        ]
+    },
+    "tags": [
+        "forwarded",
+        "dragos-asset"
+    ]
+}
+```
+
+
+### Data streams using ILM policies
+
+#### asset Policy
+| Key | Value |
+|---|---|
+| data_retention | 30d |
+
+
+
+### Transforms used
+
+#### latest_asset
+* Description: Latest Dragos assets. Each run of the asset data stream lists the whole inventory again, and the pipeline stores every asset once for each day of collection. This transform keeps the most recent document for each asset, so the destination index holds the current inventory. Assets that are not in a snapshot for 3 days are removed.
+* Source Index: logs-dragos.asset-\*
+* Destination Index: logs-dragos_latest.dest_asset-1
+
+**Exported fields**
+
+| Field | Description | Type |
+|---|---|---|
+| @timestamp | Date/time when the event originated. This is the date/time extracted from the event, typically representing when the event was generated by the source. If the event source has no original timestamp, this value is typically populated by the first time the event was received by the pipeline. Required field for all events. | date |
+| agent.ephemeral_id | Ephemeral identifier of this agent (if one exists). This id normally changes across restarts, but `agent.id` does not. | keyword |
+| agent.id | Unique identifier of this agent (if one exists). Example: For Beats this would be beat.id. | keyword |
+| agent.name | Custom name of the agent. This is a name that can be given to an agent. This can be helpful if for example two Filebeat instances are running on the same host but a human readable separation is needed on which Filebeat instance data is coming from. | keyword |
+| agent.type | Type of the agent. The agent type always stays the same and should be given by the agent used. In case of Filebeat the agent would always be Filebeat also if two Filebeat instances are run on the same machine. | keyword |
+| agent.version | Version of the agent. | keyword |
+| data_stream.dataset | The field can contain anything that makes sense to signify the source of the data. Examples include `nginx.access`, `prometheus`, `endpoint` etc. For data streams that otherwise fit, but that do not have dataset set we use the value "generic" for the dataset value. `event.dataset` should have the same value as `data_stream.dataset`. Beyond the Elasticsearch data stream naming criteria noted above, the `dataset` value has additional restrictions:   \* Must not contain `-`   \* No longer than 100 characters | constant_keyword |
+| data_stream.namespace | Data stream namespace. | keyword |
+| data_stream.type | An overarching type for the data stream. Currently allowed values are "logs" and "metrics". We expect to also add "traces" and "synthetics" in the near future. | constant_keyword |
+| device.manufacturer | The vendor name of the device manufacturer. | keyword |
+| device.model.identifier | The machine readable identifier of the device model. | keyword |
+| device.serial_number | The unique serial number serves as a distinct identifier for each device, aiding in inventory management and device authentication. | keyword |
+| dragos.asset.address_ids | IDs of the current addresses of the asset. | long |
+| dragos.asset.baselined | Whether the asset is baselined (`isBaselined`). | boolean |
+| dragos.asset.class | Asset class, for example `Controller` or `Security Appliance` (`host.class`). | keyword |
+| dragos.asset.connected_assets | IDs of assets connected to this asset (parent and child assets, not traffic peers). | long |
+| dragos.asset.connected_root_device | Whether the asset is connected to a root device. | boolean |
+| dragos.asset.created_at | When Dragos created the asset record. | date |
+| dragos.asset.hardware.family | Hardware family. | keyword |
+| dragos.asset.hardware.firmware_version | Firmware version. | keyword |
+| dragos.asset.hardware.model | Hardware model. | keyword |
+| dragos.asset.hardware.serial | Hardware serial number. | keyword |
+| dragos.asset.hardware.series | Hardware series. | keyword |
+| dragos.asset.hardware.vendor | Hardware vendor. | keyword |
+| dragos.asset.id | Dragos asset ID. It is unique only within one Dragos server, so `host.id` adds the server. | long |
+| dragos.asset.is_ot | Whether Dragos classifies the asset as operational technology (`host.is_ot`). | boolean |
+| dragos.asset.labels | Customer-defined labels of the asset with the `labels.` prefix removed. Keys are chosen by the customer and may contain spaces, so the object is mapped as flattened. | flattened |
+| dragos.asset.last_seen_at | When a Dragos sensor last saw the asset. | date |
+| dragos.asset.network_ids | IDs of the networks the asset is associated with. | keyword |
+| dragos.asset.observer_ids | IDs of the Dragos sensors (midpoints) that observed the asset. | keyword |
+| dragos.asset.old_ids | IDs of assets that were merged into this one. | long |
+| dragos.asset.pera_level | Purdue Enterprise Reference Architecture level of the asset (`host.pera_level`). | float |
+| dragos.asset.sitestore | Host (and port, if any) of the configured Dragos Platform URL, in lower case. Added by the integration, not a Dragos field. | keyword |
+| dragos.asset.snapshot_started | Start of the inventory walk that produced the document. The same on every asset of one snapshot. | date |
+| dragos.asset.tags | Dragos asset tags, trimmed. Not the ECS `tags` field. | keyword |
+| dragos.asset.vendor | Vendor of the asset (`host.vendor`). | keyword |
+| dragos.asset.zone.id | Zone ID. | long |
+| dragos.asset.zone.name | Zone name. | keyword |
+| ecs.version | ECS version this event conforms to. `ecs.version` is a required field and must exist in all events. When querying across multiple indices -- which may conform to slightly different ECS versions -- this field lets integrations adjust to the schema version of the events. | keyword |
+| error.message | Error message. | match_only_text |
+| event.agent_id_status | Agents are normally responsible for populating the `agent.id` field value. If the system receiving events is capable of validating the value based on authentication information for the client then this field can be used to reflect the outcome of that validation. For example if the agent's connection is authenticated with mTLS and the client cert contains the ID of the agent to which the cert was issued then the `agent.id` value in events can be checked against the certificate. If the values match then `event.agent_id_status: verified` is added to the event, otherwise one of the other allowed values should be used. If no validation is performed then the field should be omitted. The allowed values are: `verified` - The `agent.id` field value matches expected value obtained from auth metadata. `mismatch` - The `agent.id` field value does not match the expected value obtained from auth metadata. `missing` - There was no `agent.id` field in the event to validate. `auth_metadata_missing` - There was no auth metadata or it was missing information about the agent ID. | keyword |
+| event.category | This is one of four ECS Categorization Fields, and indicates the second level in the ECS category hierarchy. `event.category` represents the "big buckets" of ECS categories. For example, filtering on `event.category:process` yields all events relating to process activity. This field is closely related to `event.type`, which is used as a subcategory. This field is an array. This will allow proper categorization of some events that fall in multiple categories. | keyword |
+| event.dataset | Name of the dataset. If an event source publishes more than one type of log or events (e.g. access log, error log), the dataset is used to specify which one the event comes from. It's recommended but not required to start the dataset name with the module name, followed by a dot, then the dataset name. | constant_keyword |
+| event.ingested | Timestamp when an event arrived in the central data store. This is different from `@timestamp`, which is when the event originally occurred.  It's also different from `event.created`, which is meant to capture the first time an agent saw the event. In normal conditions, assuming no tampering, the timestamps should chronologically look like this: `@timestamp` \< `event.created` \< `event.ingested`. | date |
+| event.kind | This is one of four ECS Categorization Fields, and indicates the highest level in the ECS category hierarchy. `event.kind` gives high-level information about what type of information the event contains, without being specific to the contents of the event. For example, values of this field distinguish alert events from metric events. The value of this field can be used to inform how these kinds of events should be handled. They may warrant different retention, different access control, it may also help understand whether the data is coming in at a regular interval or not. | keyword |
+| event.module | Name of the module this data is coming from. If your monitoring agent supports the concept of modules or plugins to process events of a given source (e.g. Apache logs), `event.module` should contain the name of this module. | constant_keyword |
+| event.original | Raw text message of entire event. Used to demonstrate log integrity or where the full log message (before splitting it up in multiple parts) may be required, e.g. for reindex. This field is not indexed and doc_values are disabled. It cannot be searched, but it can be retrieved from `_source`. If users wish to override this and index this field, please see `Field data types` in the `Elasticsearch Reference`. | keyword |
+| event.type | This is one of four ECS Categorization Fields, and indicates the third level in the ECS category hierarchy. `event.type` represents a categorization "sub-bucket" that, when used along with the `event.category` field values, enables filtering events down to a level appropriate for single visualization. This field is an array. This will allow proper categorization of some events that fall in multiple event types. | keyword |
+| host.architecture | Operating system architecture. | keyword |
+| host.domain | Name of the domain of which the host is a member. For example, on Windows this could be the host's Active Directory domain or NetBIOS domain name. For Linux this could be the domain of the host's LDAP provider. | keyword |
+| host.entity.id | A unique identifier for the entity. When multiple identifiers exist, this should be the most stable and commonly used identifier that: 1) persists across the entity's lifecycle, 2) ensures uniqueness within its scope, 3) is commonly used for queries and correlation, and 4) is readily available in most observations (logs/events). For entities with dedicated field sets (for example, host, user), this value should match the corresponding \*.id field. Alternative identifiers (for example, ARNs values in AWS, URLs) can be preserved in the raw field. | keyword |
+| host.entity.last_seen_timestamp | Indicates the date/time when this entity was last "seen," usually based upon the last event/log that is initiated by this entity. | date |
+| host.entity.lifecycle.last_activity | Timestamp of the most recent action performed by or attributed to this entity (active use). Distinct from `entity.last_seen_timestamp`, which records when the entity was last observed in data; `last_activity` implies the entity was active, not only seen. Typically applicable to User, Host, and Service entities. | date |
+| host.entity.name | The name of the entity. The keyword field enables exact matches for filtering and aggregations, while the text field enables full-text search. For entities with dedicated field sets (for example, `host`), this field should mirrors the corresponding \*.name value. | keyword |
+| host.entity.name.text | Multi-field of `host.entity.name`. | match_only_text |
+| host.entity.source | The module or integration that provided this entity data (similar to event.module). | keyword |
+| host.entity.sub_type | The specific type designation for the entity as defined by its provider or system. This field provides more granular classification than the type field. Examples: `aws_s3_bucket`, `gcp_cloud_storage_bucket`, `azure_blob_container` would all map to entity type `bucket`.  `hardware` , `virtual` , `container` , `node` , `cloud_instance` would all map to entity type `host`. | keyword |
+| host.entity.type | A standardized high-level classification of the entity. This provides a normalized way to group similar entities across different providers or systems. Example values: `bucket`, `database`, `container`, `function`, `queue`, `host`, `user`, `application`, `session`, `cloud`, `orchestrator`, etc. If an entity is nested under a top-level namespace like `host` or `cloud`, or similar, its type array should include the matching value — for example, `host` or `cloud`. | keyword |
+| host.hostname | Hostname of the host. It normally contains what the `hostname` command returns on the host machine. | keyword |
+| host.id | Unique host id. As hostname is not always unique, use values that are meaningful in your environment. Example: The current usage of `beat.name`. | keyword |
+| host.ip | Host ip addresses. | ip |
+| host.mac | Host MAC addresses. The notation format from RFC 7042 is suggested: Each octet (that is, 8-bit byte) is represented by two [uppercase] hexadecimal digits giving the value of the octet as an unsigned integer. Successive octets are separated by a hyphen. | keyword |
+| host.name | Name of the host. It can contain what hostname returns on Unix systems, the fully qualified domain name (FQDN), or a name specified by the user. The recommended value is the lowercase FQDN of the host. | keyword |
+| host.os.family | OS family (such as redhat, debian, freebsd, windows). | keyword |
+| host.os.full | Operating system name, including the version or code name. | keyword |
+| host.os.full.text | Multi-field of `host.os.full`. | match_only_text |
+| host.os.kernel | Operating system kernel version as a raw string. | keyword |
+| host.os.name | Operating system name, without the version. | keyword |
+| host.os.name.text | Multi-field of `host.os.name`. | match_only_text |
+| host.os.platform | Operating system platform (such centos, ubuntu, windows). | keyword |
+| host.os.version | Operating system version as a raw string. | keyword |
+| host.type | Type of host. For Cloud providers this can be the machine type like `t2.medium`. If vm, this could be the container, for example, or other information meaningful in your environment. | keyword |
+| input.type | Type of filebeat input. | keyword |
+| labels.is_transform_source | Distinguishes between documents that are a source for a transform and documents that are an output of a transform, to facilitate easier filtering. | constant_keyword |
+| observer.product | The product name of the observer. | constant_keyword |
+| observer.vendor | Vendor name of the observer. | constant_keyword |
+| related.hosts | All hostnames or other host identifiers seen on your event. Example identifiers include FQDNs, domain names, workstation names, or aliases. | keyword |
+| related.ip | All of the IPs seen on your event. | ip |
+| tags | List of keywords used to tag each event. | keyword |
 

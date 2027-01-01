@@ -1,0 +1,133 @@
+{
+    "@timestamp": "2026-12-31T10:39:10.000Z",
+    "agent": {
+        "ephemeral_id": "dab4911b-73b4-4d17-8d5c-be0a83ed5176",
+        "id": "9708816e-3cad-4967-bc77-755b384f0e7e",
+        "name": "elastic-agent-57432",
+        "type": "filebeat",
+        "version": "9.4.0"
+    },
+    "data_stream": {
+        "dataset": "dragos.asset",
+        "namespace": "62655",
+        "type": "logs"
+    },
+    "device": {
+        "manufacturer": "Schweitzer Engineering Laboratories (SEL)"
+    },
+    "dragos": {
+        "asset": {
+            "address_ids": [
+                390,
+                4666
+            ],
+            "class": "Controller",
+            "created_at": "2024-08-29T17:58:32.705Z",
+            "hardware": {
+                "vendor": "Schweitzer Engineering Laboratories (SEL)"
+            },
+            "id": 380,
+            "is_ot": true,
+            "labels": {
+                "AttributesLastObservedDate": "2024-09-05",
+                "ObservedBy": "example-sensor-01",
+                "VLAN": "777",
+                "hardware": {
+                    "fidelity": "0"
+                },
+                "macVendorShort": "Schweitz",
+                "zone_name": "RFC1918"
+            },
+            "last_seen_at": "2024-09-05T14:13:46.949Z",
+            "network_ids": "00000000-0000-4000-8000-000000000001",
+            "observer_ids": [
+                "00000000-0000-4000-8000-000000000002",
+                "00000000-0000-4000-8000-000000000004",
+                "00000000-0000-4000-8000-000000000005"
+            ],
+            "pera_level": 1,
+            "sitestore": "svc-dragos-asset-api:8090",
+            "snapshot_started": "2026-12-31T10:39:10.000Z",
+            "tags": [
+                "Controller",
+                "OT",
+                "Telnet",
+                "Remote Terminal Unit",
+                "DNP3 Outstation Device",
+                "Field Device"
+            ],
+            "zone": {
+                "id": 1,
+                "name": "RFC1918"
+            }
+        }
+    },
+    "ecs": {
+        "version": "9.5.0"
+    },
+    "elastic_agent": {
+        "id": "9708816e-3cad-4967-bc77-755b384f0e7e",
+        "snapshot": false,
+        "version": "9.4.0"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "host"
+        ],
+        "dataset": "dragos.asset",
+        "ingested": "2026-12-31T10:39:13Z",
+        "kind": "asset",
+        "module": "dragos",
+        "type": [
+            "info"
+        ]
+    },
+    "host": {
+        "entity": {
+            "id": "svc-dragos-asset-api/380",
+            "last_seen_timestamp": "2026-12-31T10:39:10.000Z",
+            "lifecycle": {
+                "last_activity": "2024-09-05T14:13:46.949Z"
+            },
+            "name": "Asset 380",
+            "source": "dragos",
+            "sub_type": "Remote Terminal Unit",
+            "type": [
+                "host"
+            ]
+        },
+        "id": "svc-dragos-asset-api/380",
+        "ip": [
+            "198.51.100.50"
+        ],
+        "mac": [
+            "00-00-5E-00-53-32"
+        ],
+        "name": "Asset 380",
+        "type": "Remote Terminal Unit"
+    },
+    "input": {
+        "type": "cel"
+    },
+    "labels": {
+        "is_transform_source": "true"
+    },
+    "observer": {
+        "product": "Platform",
+        "vendor": "Dragos"
+    },
+    "related": {
+        "hosts": [
+            "Asset 380",
+            "svc-dragos-asset-api/380"
+        ],
+        "ip": [
+            "198.51.100.50"
+        ]
+    },
+    "tags": [
+        "forwarded",
+        "dragos-asset"
+    ]
+}

@@ -1,0 +1,256 @@
+inputs:
+    - data_stream:
+        namespace: ep
+      meta:
+        package:
+            name: dragos
+      name: test-cel-dragos
+      streams:
+        - auth.basic:
+            password: ${SECRET_1}
+            user: ${SECRET_0}
+          config_version: 2
+          data_stream:
+            dataset: dragos.asset
+          interval: 12h
+          max_executions: 1000
+          processors:
+            - drop_event.when.equals.retry: true
+            - add_fields:
+                fields:
+                    site: a
+                target: ""
+          program: |-
+            (
+              (
+                // Each run reads the whole asset inventory (a snapshot), one page per
+                // evaluation, sorted by id. The API has no filter for changed assets.
+                // A walk that is under way keeps its position in the cursor:
+                // page:    the next page to request (1-based).
+                // started: the walk's start time, carried into every event of the walk.
+                // at:      the time of the walk's last good page (the start time until then).
+                // last_id: the highest asset id of the previous page (0: none).
+                // bad:     bad 200 responses since the last good page (0: none).
+                // When the walk is done the cursor is cleared and the next run starts a new
+                // snapshot at page 1. A failed page leaves the cursor unchanged, so the next
+                // run resumes at that page with the same start time instead of reading the
+                // earlier pages again. A walk stopped by max_executions resumes the same way.
+                // Every cursor value is type-checked: a missing or malformed value starts a
+                // new walk at page 1.
+                //
+                // Stale walk (own design, no peer integration does this): a walk is resumed
+                // only while its last good page is less than twice the interval old. A page
+                // that fails on every run would otherwise freeze the snapshot start time for
+                // good, and the latest transform would never see a new snapshot. Such a walk
+                // is dropped and a new one starts at page 1; the cost is that the pages
+                // already read from the abandoned snapshot are read again. The age is taken
+                // from the last good page, not the start time, so a walk that keeps reading
+                // pages is never dropped, however long the inventory takes to read. A walk
+                // cut by max_executions resumes one interval later, so it is always resumed.
+                // Cursors written before at existed use the start time.
+                //
+                // Bad responses (200 that is not JSON, not an object or has no content list):
+                // counted in the cursor, so the count survives between runs. Below 5 the
+                // cursor keeps the page and the run stops with an error. The 5th abandons the
+                // snapshot: the cursor is cleared and the next run starts a new walk. No page
+                // is ever skipped. Only a good page clears the count, because the cursor
+                // written after it has no count. Other errors keep the cursor and the count.
+                // Runs are one interval apart, so a walk stuck on one page is stale by its
+                // 3rd run and restarts first. The 5th bad response ends a walk only when
+                // runs come closer together, for example after Elastic Agent restarts.
+                type(state.?cursor.page.orValue(null)) in [int, double] && state.cursor.page >= 1 &&
+                type(state.?cursor.started.orValue(null)) == string && try(
+                  timestamp(state.cursor.started) <= now && timestamp((type(state.?cursor.at.orValue(null)) == string) ? state.cursor.at : state.cursor.started) + duration(state.interval) + duration(state.interval) > now,
+                  "bad_time"
+                ).as(fresh,
+                  type(fresh) == bool && fresh
+                )
+              ) ?
+                {
+                  "page": int(state.cursor.page),
+                  "started": state.cursor.started,
+                  "at": (type(state.?cursor.at.orValue(null)) == string) ? state.cursor.at : state.cursor.started,
+                  "last_id": (type(state.?cursor.last_id.orValue(null)) in [int, double]) ? int(state.cursor.last_id) : 0,
+                  "bad": (type(state.?cursor.bad_pages.orValue(null)) in [int, double] && state.cursor.bad_pages >= 1) ? int(state.cursor.bad_pages) : 0,
+                }
+              :
+                now.format(time_layout.RFC3339).as(t, {"page": 1, "started": t, "at": t, "last_id": 0, "bad": 0})
+            ).with(
+              {
+                // Host (and port, if any) of the configured URL, so that asset ids from
+                // different Dragos servers can be told apart.
+                "sitestore": state.url.parse_url().Host.to_lower(),
+              }
+            ).as(w,
+              state.with(
+                try(
+                  post(
+                    state.url.trim_right("/") + "/assets/api/v4/getAssets",
+                    "application/json",
+                    {
+                      "pagination": {
+                        "pageNumber": w.page,
+                        "pageSize": int(state.batch_size),
+                        "sorts": [{"field": "id", "descending": false}],
+                      },
+                    }.encode_json()
+                  ),
+                  "transport_error"
+                ).as(resp,
+                  // Reduce the response to {"error": message} or
+                  // {"content": assets, "events": events, "last": bool}.
+                  ("transport_error" in resp) ?
+                    {"error": resp.transport_error}
+                  : (resp.StatusCode != 200) ?
+                    {"error": string(resp.Status) + ((size(resp.Body) != 0) ? (": " + string(resp.Body)) : "")}
+                  :
+                    try(resp.Body.decode_json(), "decode_error").as(body,
+                      (type(body) == map && "decode_error" in body) ?
+                        dyn({"error": string(body.decode_error), "bad": true})
+                      : (type(body) != map || type(body.?content.orValue(null)) != list) ?
+                        dyn({"error": "response is not an asset page with a content list", "bad": true})
+                      : (type(body.?pageNumber.orValue(null)) in [int, double] && int(body.pageNumber) != w.page) ?
+                        dyn({"error": "requested page " + string(w.page) + ", the server returned page " + string(int(body.pageNumber))})
+                      :
+                        dyn(
+                          {
+                            "content": body.content,
+                            "events": body.content.map(a,
+                              {
+                                "message": {
+                                  "snapshot": {"started": w.started, "sitestore": w.sitestore},
+                                  "asset": a,
+                                }.encode_json(),
+                              }
+                            ),
+                            // The last page of the snapshot: an empty page, or the page that totalPages
+                            // names as the last. totalPages is trusted only when it is at least 1 and
+                            // the server did not cap the total count. Without a trusted totalPages, a
+                            // page holding fewer assets than the page size that the server reports is
+                            // the last (the requested batch_size is the fallback), so a server-side
+                            // cap on pageSize does not end the walk early. A short page before the
+                            // trusted last page continues the walk.
+                            "last": size(body.content) == 0 || (
+                              (
+                                type(body.?totalPages.orValue(null)) in [int, double] && body.totalPages >= 1 &&
+                                body.?totalCountExceededLimit.orValue(false) != true
+                              ) ?
+                                (w.page >= int(body.totalPages))
+                              :
+                                size(body.content) < (
+                                  (type(body.?pageSize.orValue(null)) in [int, double] && body.pageSize > 0) ?
+                                    int(body.pageSize)
+                                  :
+                                    int(state.batch_size)
+                                )
+                            ),
+                          }
+                        )
+                    )
+                ).as(page,
+                  ("bad" in page) ?
+                    // Bad 200 response. The error is published as an array, so that the cursor
+                    // with the new count is persisted (a single error object would keep the
+                    // old cursor). The pipeline must end such an event (terminate).
+                    {
+                      "events": [
+                        {
+                          "error": {
+                            "message": "POST /assets/api/v4/getAssets page " + string(w.page) + ": " + page.error + " (bad response " + string(w.bad + 1) + " of 5" + ((w.bad + 1 >= 5) ? ", snapshot abandoned, the next run starts a new one)" : ")"),
+                          },
+                        },
+                      ],
+                      "cursor": (w.bad + 1 >= 5) ?
+                        {}
+                      :
+                        {"page": w.page, "started": w.started, "at": w.at, "last_id": w.last_id, "bad_pages": w.bad + 1},
+                      "want_more": false,
+                    }
+                  : ("error" in page) ?
+                    {
+                      "events": {"error": {"message": "POST /assets/api/v4/getAssets page " + string(w.page) + ": " + page.error}},
+                      "want_more": false,
+                    }
+                  : page.last ?
+                    // Last page: the snapshot is done. The cursor is cleared, so the next run
+                    // starts a new snapshot at page 1. An empty page publishes a placeholder,
+                    // dropped by the input's processors, so that the cleared cursor is persisted.
+                    {
+                      "events": (size(page.content) != 0) ? dyn(page.events) : dyn([{"retry": true}]),
+                      "cursor": {},
+                      "want_more": false,
+                    }
+                  :
+                    // Not the last page: continue with the next page. Its highest id must be
+                    // above the previous page's, or the server is not paging (records without a
+                    // numeric id count as -1). at records this good page, so the walk is not
+                    // stale while it keeps reading pages.
+                    page.content.map(a,
+                      (type(a) == map && type(a.?id.orValue(null)) in [int, double]) ? double(a.id) : -1.0
+                    ).max().as(max_id,
+                      (int(max_id) > w.last_id) ?
+                        {
+                          "events": page.events,
+                          "cursor": {"page": w.page + 1, "started": w.started, "at": now.format(time_layout.RFC3339), "last_id": int(max_id)},
+                          "want_more": true,
+                        }
+                      :
+                        {
+                          "events": {
+                            "error": {
+                              "message": "POST /assets/api/v4/getAssets page " + string(w.page) + ": page without an asset id above " + string(w.last_id),
+                            },
+                          },
+                          "want_more": false,
+                        }
+                    )
+                )
+              )
+            )
+          publisher_pipeline.disable_host: true
+          redact:
+            fields: null
+          resource.headers:
+            Accept:
+                - application/json
+          resource.proxy_url: http://proxy.example.com:3128
+          resource.rate_limit.burst: 3
+          resource.rate_limit.limit: 2
+          resource.ssl:
+            certificate_authorities:
+                - /etc/pki/dragos/sitestore-ca.crt
+            verification_mode: certificate
+          resource.timeout: 120s
+          resource.tracer:
+            enabled: true
+            filename: ../../logs/cel/http-request-trace-*.ndjson
+            maxbackups: 5
+          resource.url: https://sitestore.example.com:8443
+          state:
+            batch_size: 500
+            interval: 12h
+          tags:
+            - preserve_original_event
+            - forwarded
+            - dragos-asset
+            - site-a
+            - 'site #1: a'
+      type: cel
+      use_output: default
+output_permissions:
+    default:
+        _elastic_agent_checks:
+            cluster:
+                - monitor
+        _elastic_agent_monitoring:
+            indices: []
+        uuid-for-permissions-on-related-indices:
+            indices:
+                - names:
+                    - logs-dragos.asset-ep
+                  privileges:
+                    - auto_configure
+                    - create_doc
+secret_references:
+    - {}
+    - {}

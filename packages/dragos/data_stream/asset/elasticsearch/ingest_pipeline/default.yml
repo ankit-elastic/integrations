@@ -1,0 +1,119 @@
+---
+description: >-
+  Pipeline for Dragos Platform assets. Each event is one asset of one inventory snapshot,
+  wrapped by the CEL program as {"snapshot": {...}, "asset": {...}}. Validates the
+  wrapper, takes @timestamp from the snapshot start, then normalizes the asset
+  (pipeline_normalize) and maps it to ECS entity and host fields (pipeline_ecs).
+processors:
+  - set:
+      tag: set_ecs_version
+      field: ecs.version
+      value: '9.5.0'
+  - terminate:
+      tag: data_collection_error
+      if: ctx.error?.message != null && ctx.message == null && ctx.event?.original == null
+      description: error message set and no data to process.
+  - rename:
+      tag: rename_message_to_event_original
+      field: message
+      target_field: event.original
+      ignore_missing: true
+      description: Renames the original `message` field to `event.original` to store a copy of the original message. The `event.original` field is not touched if the document already has one; it may happen when Logstash sends the document.
+      if: ctx.event?.original == null
+  - remove:
+      tag: remove_message
+      field: message
+      ignore_missing: true
+      description: The `message` field is no longer required if the document has an `event.original` field.
+      if: ctx.event?.original != null
+  - json:
+      tag: json_event_original
+      field: event.original
+      target_field: _tmp.w
+      description: Decode the wrapper written by the CEL program. event.original is not modified.
+
+  # A wrapper without a usable asset or snapshot is rejected as a pipeline_error
+  # with event.original kept, never indexed as an empty asset.
+  - fail:
+      tag: fail_not_an_asset_event
+      description: The message is JSON but not the wrapper the CEL program writes.
+      if: '!(ctx._tmp?.w instanceof Map) || !(ctx._tmp.w.asset instanceof Map)'
+      message: 'not a Dragos asset event: the message must be a JSON object with an "asset" object, as written by the integration CEL program'
+  - fail:
+      tag: fail_no_asset_id
+      description: An asset without a whole-number id cannot be identified, so it must not become an entity.
+      if: |-
+        def id = ctx._tmp.w.asset.id;
+        return !(id instanceof Number && ((Number) id).doubleValue() == Math.floor(((Number) id).doubleValue()));
+      message: 'Dragos asset has no numeric id: an asset without an id cannot be identified'
+  - fail:
+      tag: fail_no_snapshot
+      description: snapshot.started gives @timestamp and the collection day, snapshot.sitestore makes the asset id unique per Dragos server.
+      if: |-
+        def s = ctx._tmp.w.snapshot;
+        return !(s instanceof Map)
+          || !(s.started instanceof String) || ((String) s.started).trim().isEmpty()
+          || !(s.sitestore instanceof String) || ((String) s.sitestore).trim().isEmpty();
+      message: 'Dragos asset event has no snapshot.started and snapshot.sitestore, which the integration CEL program adds to every asset'
+
+  # An entity snapshot is dated by the collection run (the snapshot start, the
+  # same on every asset of one walk), not by lastSeenAt.
+  - date:
+      tag: date_snapshot_started_to_timestamp
+      field: _tmp.w.snapshot.started
+      target_field: '@timestamp'
+      formats:
+        - ISO8601
+  - date:
+      tag: date_snapshot_day
+      field: _tmp.w.snapshot.started
+      target_field: _tmp.snapshot_day
+      formats:
+        - ISO8601
+      output_format: yyyy-MM-dd
+      timezone: UTC
+      description: UTC calendar day of the snapshot, used in the document id.
+
+  - pipeline:
+      tag: pipeline_normalize
+      name: '{{ IngestPipeline "pipeline_normalize" }}'
+      description: Normalize the asset into dragos.asset.* and the host and device fields.
+  - pipeline:
+      tag: pipeline_ecs
+      name: '{{ IngestPipeline "pipeline_ecs" }}'
+      description: Entity fields, event categorization, related fields and the document id. Skipped when pipeline_normalize failed, its on_failure handler already set event.kind to pipeline_error.
+      if: ctx.event?.kind != 'pipeline_error'
+
+  - remove:
+      tag: remove_temporary_fields
+      field: _tmp
+      ignore_missing: true
+  - append:
+      tag: append_preserve_original_event_on_error
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false
+      if: ctx.error?.message != null
+on_failure:
+  - append:
+      tag: append_pipeline_error_message
+      field: error.message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}in pipeline '{{{ _ingest.on_failure_pipeline }}}'
+        failed with message '{{{ _ingest.on_failure_message }}}'
+        (handled by pipeline '{{{ _ingest.pipeline }}}')
+  - set:
+      tag: set_pipeline_error_to_event_kind
+      field: event.kind
+      value: pipeline_error
+  - remove:
+      tag: remove_temporary_fields_on_failure
+      field: _tmp
+      ignore_missing: true
+  - append:
+      tag: append_preserve_original_event_on_failure
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false

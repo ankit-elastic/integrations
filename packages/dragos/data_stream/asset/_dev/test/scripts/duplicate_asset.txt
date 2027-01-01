@@ -1,0 +1,71 @@
+# Every run reads the whole inventory again. The document _id is a fingerprint
+# of the entity id (SiteStore host and asset id) and the UTC day of the
+# snapshot, so:
+#   - the same asset in two snapshots of the same UTC day gets the same _id and
+#     the second copy is rejected (409) within one backing index;
+#   - the same asset in a snapshot of the next day gets a different _id;
+#   - another asset in the same snapshot, and the same asset id on another
+#     SiteStore, get different _ids.
+# The README documents that this holds within one backing index only.
+
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+[!exec:sh] skip 'Skipping test requiring absent sh command'
+[!exec:curl] skip 'Skipping test requiring absent curl command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+
+install_pipelines -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT}
+! stderr .
+cp stdout install.txt
+
+exec sh scripts/dedup.sh
+stdout 'same _id for one asset on one day, different otherwise'
+stdout 'second copy rejected with 409, 2 documents stored'
+
+uninstall_pipelines -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_ROOT}
+! stderr .
+
+-- scripts/dedup.sh --
+#!/bin/sh
+set -e
+CA="${CONFIG_PROFILES}/${PROFILE}/certs/ca-cert.pem"
+ES="https://localhost:9200"
+IDX="dragos-asset-dedup-script-test"
+es() { curl -sS -u elastic:changeme --cacert "$CA" -H "Content-Type: application/json" "$@"; }
+
+# The router pipeline this test installed: install_pipelines prints the nonce
+# that suffixes the pipeline names.
+NONCE=$(sed -n 's/.*with nonce //p' install.txt)
+PIPE="default-$NONCE"
+es "$ES/_ingest/pipeline/$PIPE" | jq -e 'has("'"$PIPE"'")' > /dev/null || { echo "router pipeline $PIPE not found" >&2; exit 1; }
+
+# 0: asset 89, 10:00 UTC; 1: asset 89 at 00:00+02:00 on the 16th = 22:00 UTC on the 15th;
+# 2: asset 89 the next UTC day; 3: asset 380, same snapshot as 0;
+# 4: asset 89 on another SiteStore.
+jq -n --rawfile a docs.ndjson '{docs: ($a | split("\n") | map(select(length > 0)) | map({_source: {message: .}}))}' > sim_req.json
+es -X POST "$ES/_ingest/pipeline/$PIPE/_simulate" -d @sim_req.json > sim_res.json
+jq -e '[.docs[].doc._id] as $i
+  | all($i[]; . != null)
+  and $i[0] == $i[1]
+  and $i[0] != $i[2]
+  and $i[0] != $i[3]
+  and $i[0] != $i[4]' sim_res.json > /dev/null || { cat sim_res.json >&2; exit 1; }
+echo "same _id for one asset on one day, different otherwise"
+
+es -X DELETE "$ES/$IDX?ignore_unavailable=true" > /dev/null
+es -X PUT "$ES/$IDX" -d "{\"settings\": {\"index.default_pipeline\": \"$PIPE\", \"number_of_replicas\": 0}}" > /dev/null
+jq -c '.docs[0:3][] | ({create: {}}, ._source)' sim_req.json > bulk.ndjson
+curl -sS -u elastic:changeme --cacert "$CA" -H "Content-Type: application/x-ndjson" -X POST "$ES/$IDX/_bulk?refresh=true" --data-binary @bulk.ndjson > bulk_res.json
+COUNT=$(es "$ES/$IDX/_count" | jq -r .count)
+es -X DELETE "$ES/$IDX" > /dev/null
+jq -e '.items[0].create.status == 201 and .items[1].create.status == 409 and .items[2].create.status == 201' bulk_res.json > /dev/null || { cat bulk_res.json >&2; exit 1; }
+[ "$COUNT" = "2" ] || { echo "expected 2 documents, got $COUNT" >&2; exit 1; }
+echo "second copy rejected with 409, 2 documents stored"
+
+-- docs.ndjson --
+{"snapshot":{"started":"2026-01-15T10:00:00Z","sitestore":"sitestore.example.com"},"asset":{"id":89,"attributes":{"host.name":"Asset 89"},"lastSeenAt":"2026-01-15T09:00:00.000Z"}}
+{"snapshot":{"started":"2026-01-16T00:00:00+02:00","sitestore":"sitestore.example.com"},"asset":{"id":89,"attributes":{"host.name":"Asset 89"},"lastSeenAt":"2026-01-15T21:00:00.000Z"}}
+{"snapshot":{"started":"2026-01-16T10:00:00Z","sitestore":"sitestore.example.com"},"asset":{"id":89,"attributes":{"host.name":"Asset 89"},"lastSeenAt":"2026-01-16T09:00:00.000Z"}}
+{"snapshot":{"started":"2026-01-15T10:00:00Z","sitestore":"sitestore.example.com"},"asset":{"id":380,"attributes":{"host.name":"Asset 380"},"lastSeenAt":"2026-01-15T09:00:00.000Z"}}
+{"snapshot":{"started":"2026-01-15T10:00:00Z","sitestore":"other.example.com"},"asset":{"id":89,"attributes":{"host.name":"Asset 89"},"lastSeenAt":"2026-01-15T09:00:00.000Z"}}

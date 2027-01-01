@@ -1,0 +1,91 @@
+- name: dragos.asset
+  type: group
+  description: Dragos Platform asset fields that have no ECS equivalent.
+  fields:
+    - name: id
+      type: long
+      description: Dragos asset ID. It is unique only within one Dragos server, so `host.id` adds the server.
+    - name: sitestore
+      type: keyword
+      description: Host (and port, if any) of the configured Dragos Platform URL, in lower case. Added by the integration, not a Dragos field.
+    - name: snapshot_started
+      type: date
+      description: Start of the inventory walk that produced the document. The same on every asset of one snapshot.
+    - name: old_ids
+      type: long
+      description: IDs of assets that were merged into this one.
+    - name: created_at
+      type: date
+      description: When Dragos created the asset record.
+    - name: last_seen_at
+      type: date
+      description: When a Dragos sensor last saw the asset.
+    - name: class
+      type: keyword
+      description: Asset class, for example `Controller` or `Security Appliance` (`host.class`).
+    - name: vendor
+      type: keyword
+      description: Vendor of the asset (`host.vendor`).
+    - name: is_ot
+      type: boolean
+      description: Whether Dragos classifies the asset as operational technology (`host.is_ot`).
+    - name: pera_level
+      type: float
+      description: Purdue Enterprise Reference Architecture level of the asset (`host.pera_level`).
+    - name: baselined
+      type: boolean
+      description: Whether the asset is baselined (`isBaselined`).
+    - name: tags
+      type: keyword
+      description: Dragos asset tags, trimmed. Not the ECS `tags` field.
+    - name: connected_root_device
+      type: boolean
+      description: Whether the asset is connected to a root device.
+    - name: connected_assets
+      type: long
+      description: IDs of assets connected to this asset (parent and child assets, not traffic peers).
+    - name: address_ids
+      type: long
+      description: IDs of the current addresses of the asset.
+    - name: network_ids
+      type: keyword
+      description: IDs of the networks the asset is associated with.
+    - name: observer_ids
+      type: keyword
+      description: IDs of the Dragos sensors (midpoints) that observed the asset.
+    - name: hardware
+      type: group
+      description: Hardware of the asset.
+      fields:
+        - name: vendor
+          type: keyword
+          description: Hardware vendor.
+        - name: model
+          type: keyword
+          description: Hardware model.
+        - name: family
+          type: keyword
+          description: Hardware family.
+        - name: series
+          type: keyword
+          description: Hardware series.
+        - name: serial
+          type: keyword
+          description: Hardware serial number.
+        - name: firmware_version
+          type: keyword
+          description: Firmware version.
+    - name: zone
+      type: group
+      description: Dragos zone of the asset.
+      fields:
+        - name: id
+          type: long
+          description: Zone ID.
+        - name: name
+          type: keyword
+          description: Zone name.
+    - name: labels
+      type: flattened
+      description: Customer-defined labels of the asset with the `labels.` prefix removed. Keys are chosen by the customer and may contain spaces, so the object is mapped as flattened.
+      ignore_above: 1024

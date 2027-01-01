@@ -1,0 +1,75 @@
+# Use of "*" to use all namespaces defined.
+source:
+  index:
+    - "logs-dragos.asset-*"
+  query:
+    bool:
+      filter:
+        # Only asset records. Collection errors are dropped by the pipeline's
+        # terminate processor before event.kind is set, and pipeline failures
+        # have event.kind: pipeline_error. Documents with an error.message from
+        # a single date conversion are kept: they are complete asset records,
+        # and leaving them out would drop the asset from the current state.
+        - term:
+            event.kind: asset
+      must_not:
+        # The initial run scans the whole source index pattern, so without this
+        # guard it would read documents out of searchable-snapshot storage.
+        - terms:
+            _tier:
+              - data_frozen
+              - data_cold
+dest:
+  # The version suffix on the dest.index should be incremented if a breaking
+  # change is made to the index mapping or settings (for example index.mode).
+  # You must also bump the fleet_transform_version for any change to this
+  # transform configuration to take effect. The old destination index is not
+  # automatically removed. We are dependent on
+  # https://github.com/elastic/package-spec/issues/523 to give us that ability
+  # in order to prevent having duplicate data and prevent query time field type
+  # conflicts.
+  index: "logs-dragos_latest.dest_asset-1"
+  aliases:
+    - alias: "logs-dragos_latest.asset"
+      move_on_creation: true
+latest:
+  # host.id is "<SiteStore host>/<asset id>", so the same asset id on two
+  # Dragos servers stays two documents. The namespace keeps integration
+  # policies in different namespaces from overwriting each other's documents.
+  unique_key:
+    - event.dataset
+    - host.id
+    - data_stream.namespace
+  # @timestamp is the start of the snapshot that listed the asset, with
+  # second precision or better. event.ingested reflects when the document
+  # reached Elasticsearch, which can be later for documents that were retried.
+  sort: "@timestamp"
+description: >-
+  Latest Dragos assets. Each run of the asset data stream lists the whole inventory again, and the pipeline stores every asset once for each day of collection. This transform keeps the most recent document for each asset, so the destination index holds the current inventory. Assets that are not in a snapshot for 3 days are removed.
+frequency: 5m
+settings:
+  # This is required to prevent the transform from clobbering the Fleet-managed mappings.
+  deduce_mappings: false
+  unattended: true
+sync:
+  time:
+    field: "event.ingested"
+    # Updated to 120s because of refresh delay in Serverless. With default 60s,
+    # sometimes transform wouldn't process all documents.
+    delay: 120s
+# Every asset that still exists is indexed again on each day with a successful
+# run. The retention policy is applied only when the transform completes a
+# checkpoint, and that needs new asset documents. While collection works,
+# assets that are deleted or merged in Dragos drop out up to 3 days after they
+# were last listed. If collection stops, no checkpoint completes and the
+# destination keeps its assets.
+retention_policy:
+  time:
+    field: "@timestamp"
+    max_age: 3d
+_meta:
+  managed: false
+  # Bump this version to delete, reinstall, and restart the transform during
+  # package installation.
+  fleet_transform_version: 0.1.0
+  run_as_kibana_system: false

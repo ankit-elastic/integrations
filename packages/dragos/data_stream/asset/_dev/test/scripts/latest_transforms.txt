@@ -1,0 +1,215 @@
+# Install the package, index asset snapshots through the data stream's ingest
+# pipeline, and check that the latest_asset transform writes one document per
+# asset to its destination index. System tests only preview transforms, so they
+# cannot catch a transform that cannot write.
+#
+# The test is plain Elasticsearch: the package is installed through Fleet, and
+# the documents go straight into the asset data stream, so the index template's
+# default pipeline and Fleet's final pipeline (event.ingested) run on them.
+# Elasticsearch is reached with curl and the credentials and CA of the
+# elastic-package stack, as in the docusign script test.
+#
+# Snapshot dates are relative to now: the transform's retention policy deletes
+# documents with a @timestamp older than 3 days. The dates are more than a day
+# apart so that no two documents of one asset share a UTC day (and so an _id).
+
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+[!exec:curl] skip 'Skipping test requiring absent curl command'
+[!exec:sh] skip 'Skipping test requiring absent sh command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+
+# Remove a destination index left by an earlier run on this stack. When Fleet
+# uninstalls an uploaded package, as elastic-package installs it, it keeps the
+# destination index but may set index.default_pipeline to "", and a reinstalled
+# transform cannot write to it.
+exec curl -s -u elastic:changeme --cacert ${CONFIG_PROFILES}/${PROFILE}/certs/ca-cert.pem -X DELETE 'https://localhost:9200/logs-dragos_latest.dest_asset-1?ignore_unavailable=true'
+stdout '"acknowledged":true'
+
+add_package -profile ${CONFIG_PROFILES}/${PROFILE}
+
+# Remove what an earlier run left in this test's namespace.
+exec sh scripts/cleanup.sh
+
+# The destination index is created with the transform, from the package's
+# destination index template. A filtered settings request lists only the
+# indices that have one of the settings, so index.mode is asked for too.
+exec sh scripts/dest_settings.sh
+stdout 'destination index exists, mode lookup, no default pipeline'
+
+exec curl -s -u elastic:changeme --cacert ${CONFIG_PROFILES}/${PROFILE}/certs/ca-cert.pem 'https://localhost:9200/_transform/logs-dragos.latest_asset-*'
+cp stdout transform.json
+exec jq -r '.transforms[0].id' transform.json
+cp stdout transform_id
+stdout '^logs-dragos.latest_asset-default-0.1.0$'
+
+# Snapshot 1, 1.5 days ago: assets 89 and 380 on one Dragos server, asset 89
+# on another server.
+exec sh scripts/push.sh 1
+stdout 'indexed 3 documents'
+
+# A transform reads only documents ingested more than 120s before its check.
+# Wait for that, then run the check now rather than at the next scheduled
+# one, up to 5m away.
+sleep 2m10s
+exec sh scripts/schedule.sh
+stdout '"acknowledged":true'
+exec sh scripts/wait_count.sh 3
+stdout 'destination holds 3 assets'
+
+# The destination: three documents, one for each asset and server, marked as
+# transform output, and the source documents marked as transform input.
+exec sh scripts/check_dest.sh '[["sitestore.example.com/89","Asset 89"],["sitestore.example.com/380","Asset 380"],["other.example.com/89","Asset 89"]]'
+stdout 'destination documents match'
+exec sh scripts/check_mapping.sh
+stdout 'destination mapping types match'
+
+# Snapshot 2, a minute ago: asset 89 on the first server was renamed. A late
+# copy of asset 380 from a snapshot 2.8 days ago arrives after the newer one
+# and must not win.
+exec sh scripts/push.sh 2
+stdout 'indexed 2 documents'
+sleep 2m10s
+exec sh scripts/schedule.sh
+stdout '"acknowledged":true'
+exec sh scripts/wait_name.sh 'sitestore.example.com/89' 'Asset 89 renamed'
+stdout 'the newest snapshot won'
+exec sh scripts/check_dest.sh '[["sitestore.example.com/89","Asset 89 renamed"],["sitestore.example.com/380","Asset 380"],["other.example.com/89","Asset 89"]]'
+stdout 'destination documents match'
+exec sh scripts/check_mapping.sh
+stdout 'destination mapping types match'
+
+exec sh scripts/stats.sh
+stdout 'no index failures'
+
+exec sh scripts/cleanup.sh
+
+-- scripts/lib.sh --
+CA="${CONFIG_PROFILES}/${PROFILE}/certs/ca-cert.pem"
+ES="https://localhost:9200"
+# A namespace of its own keeps the documents apart from other runs, and
+# its data stream is deleted at the end.
+NS="latesttest"
+DS="logs-dragos.asset-$NS"
+DEST="logs-dragos_latest.asset"
+es() { curl -sS -u elastic:changeme --cacert "$CA" -H "Content-Type: application/json" "$@"; }
+-- scripts/dest_settings.sh --
+#!/bin/sh
+set -e
+. scripts/lib.sh
+es "$ES/logs-dragos_latest.dest_asset-1/_settings/index.mode,index.default_pipeline" > settings.json
+jq -e '(keys == ["logs-dragos_latest.dest_asset-1"])
+  and (.[].settings.index.mode == "lookup")
+  and ((.[].settings.index.default_pipeline // "unset") == "unset")' settings.json > /dev/null || { cat settings.json >&2; exit 1; }
+echo "destination index exists, mode lookup, no default pipeline"
+-- scripts/schedule.sh --
+#!/bin/sh
+. scripts/lib.sh
+es -X POST "$ES/_transform/$(cat transform_id)/_schedule_now"
+-- scripts/push.sh --
+#!/bin/sh
+# push.sh <snapshot number>
+set -e
+. scripts/lib.sh
+# doc <sitestore> <asset id> <name> <snapshot age in seconds>
+doc() {
+  jq -c -n --slurpfile base base.json --arg ns "$NS" --arg site "$1" --argjson id "$2" --arg name "$3" --argjson age "$4" '
+    ({create: {}},
+     {data_stream: {type: "logs", dataset: "dragos.asset", namespace: $ns},
+      message: ($base[0]
+        | .snapshot.started = (now - $age | strftime("%Y-%m-%dT%H:%M:%SZ"))
+        | .snapshot.sitestore = $site
+        | .asset.id = $id
+        | .asset.attributes["host.name"] = $name
+        | .asset.attributes["host.id"] = ($id | tostring)
+        | tojson)})'
+}
+if [ "$1" = 1 ]; then
+  { doc sitestore.example.com 89 "Asset 89" 129600
+    doc sitestore.example.com 380 "Asset 380" 129600
+    doc other.example.com 89 "Asset 89" 129600; } > bulk.ndjson
+else
+  # The newer snapshot first, then the late copy of an older one.
+  { doc sitestore.example.com 89 "Asset 89 renamed" 60
+    doc sitestore.example.com 380 "Asset 380 stale" 241920; } > bulk.ndjson
+fi
+curl -sS -u elastic:changeme --cacert "$CA" -H "Content-Type: application/x-ndjson" -X POST "$ES/$DS/_bulk?refresh=true" --data-binary @bulk.ndjson > bulk_res.json
+jq -e '.errors == false' bulk_res.json > /dev/null || { cat bulk_res.json >&2; exit 1; }
+echo "indexed $(jq '.items | length' bulk_res.json) documents"
+-- scripts/wait_count.sh --
+#!/bin/sh
+. scripts/lib.sh
+for i in $(seq 36); do
+  es -d "{\"query\":{\"term\":{\"data_stream.namespace\":\"$NS\"}}}" "$ES/$DEST/_count" > count.json
+  n=$(jq .count count.json)
+  [ "$n" = "$1" ] && { echo "destination holds $n assets"; exit 0; }
+  sleep 5
+done
+echo "expected $1 assets in $DEST, found $n" >&2
+cat count.json >&2
+es "$ES/_transform/$(cat transform_id)/_stats" >&2
+exit 1
+-- scripts/wait_name.sh --
+#!/bin/sh
+. scripts/lib.sh
+for i in $(seq 36); do
+  name=$(es -d "{\"query\":{\"bool\":{\"filter\":[{\"term\":{\"data_stream.namespace\":\"$NS\"}},{\"term\":{\"host.id\":\"$1\"}}]}}}" "$ES/$DEST/_search" | jq -r '.hits.hits[0]._source["host.name"]')
+  [ "$name" = "$2" ] && { echo "the newest snapshot won"; exit 0; }
+  sleep 5
+done
+echo "expected host.name $2 for $1, found $name" >&2
+es "$ES/_transform/$(cat transform_id)/_stats" >&2
+exit 1
+-- scripts/check_dest.sh --
+#!/bin/sh
+# check_dest.sh <JSON array of [host.id, host.name]>
+set -e
+. scripts/lib.sh
+es -d "{\"size\":10,\"query\":{\"term\":{\"data_stream.namespace\":\"$NS\"}}}" "$ES/$DEST/_search" > dest.json
+jq -e --argjson want "$1" '
+  ([.hits.hits[]._source | [.["host.id"], .["host.name"]]] | sort) == ($want | sort)
+  and all(.hits.hits[]._source;
+      .["event.kind"] == "asset"
+      and .["host.entity.id"] == .["host.id"]
+      and (.["@timestamp"] | type == "string")
+      and (.["event.ingested"] | type == "string"))' dest.json > /dev/null || { cat dest.json >&2; exit 1; }
+# The newest document of each asset: its @timestamp is the newest in the source.
+es -d "{\"size\":0,\"query\":{\"term\":{\"data_stream.namespace\":\"$NS\"}},\"aggs\":{\"a\":{\"terms\":{\"field\":\"host.id\"},\"aggs\":{\"t\":{\"max\":{\"field\":\"@timestamp\"}}}}}}" "$ES/$DS/_search" > src.json
+jq -n --slurpfile d dest.json --slurpfile s src.json '
+  ($s[0].aggregations.a.buckets | map({key: .key, value: .t.value_as_string}) | from_entries) as $src
+  | [$d[0].hits.hits[]._source | {id: .["host.id"], t: .["@timestamp"]}] | all(.[]; ($src[.id] | sub("\\.[0-9]+Z$"; "Z")) == (.t | sub("\\.[0-9]+Z$"; "Z")))' > cmp.txt
+grep -q true cmp.txt || { cat dest.json src.json >&2; exit 1; }
+# Source documents carry the marker "true", the destination "false". They are
+# constant_keyword fields, so they are not in _source and are checked by query.
+es "$ES/$DS/_count" -d '{"query":{"term":{"labels.is_transform_source":"true"}}}' | jq -e '.count >= 3' > /dev/null
+es "$ES/$DEST/_count" -d "{\"query\":{\"bool\":{\"filter\":[{\"term\":{\"data_stream.namespace\":\"$NS\"}},{\"term\":{\"labels.is_transform_source\":\"false\"}}]}}}" | jq -e '.count == 3' > /dev/null || { echo "destination documents are not marked as transform output" >&2; exit 1; }
+echo "destination documents match"
+-- scripts/check_mapping.sh --
+#!/bin/sh
+set -e
+. scripts/lib.sh
+t() { es "$ES/logs-dragos_latest.dest_asset-1/_mapping/field/$1" | jq -r --arg f "$1" '.[].mappings[$f].mapping | to_entries[0].value.type'; }
+for pair in host.ip:ip related.ip:ip host.mac:keyword event.ingested:date @timestamp:date \
+    dragos.asset.labels:flattened dragos.asset.pera_level:float dragos.asset.id:long \
+    dragos.asset.is_ot:boolean dragos.asset.snapshot_started:date dragos.asset.created_at:date \
+    host.entity.last_seen_timestamp:date host.entity.id:keyword data_stream.namespace:keyword \
+    labels.is_transform_source:constant_keyword event.dataset:constant_keyword; do
+  f=${pair%%:*}; want=${pair#*:}; got=$(t "$f")
+  [ "$got" = "$want" ] || { echo "$f is $got, expected $want" >&2; es "$ES/logs-dragos_latest.dest_asset-1/_mapping" >&2; exit 1; }
+done
+echo "destination mapping types match"
+-- scripts/stats.sh --
+#!/bin/sh
+set -e
+. scripts/lib.sh
+es "$ES/_transform/$(cat transform_id)/_stats" > stats.json
+jq -e '.transforms[0].stats.index_failures == 0 and .transforms[0].health.status != "red"' stats.json > /dev/null || { cat stats.json >&2; exit 1; }
+echo "no index failures"
+-- scripts/cleanup.sh --
+#!/bin/sh
+. scripts/lib.sh
+es -X DELETE "$ES/_data_stream/$DS" > /dev/null
+es -X POST "$ES/logs-dragos_latest.dest_asset-1/_delete_by_query?refresh=true" -d "{\"query\":{\"term\":{\"data_stream.namespace\":\"$NS\"}}}" > /dev/null
+-- base.json --
+{"snapshot":{"started":"2026-01-15T02:00:00Z","sitestore":"sitestore.example.com"},"asset":{"id":380,"oldIds":[],"attributes":{"host.name":"Asset 380","observed.host.last_seen":"2024-09-05T14:13:46.949Z","host.last_seen":"2024-09-05T14:08:46.413Z","host.id":"380","host.address_id":[390,4666],"host.mac":["00:00:5E:00:53:32"],"host.ip":["198.51.100.50"],"host.hostname":[],"host.domain":[],"host.zone.id":1,"host.zone_id":1,"zoneId":1,"related.network":["3f2a9c1e-7b4d-4e58-9a61-0d2c5b8e7f10"],"related.observer":["b7d1e3a4-5c62-4f09-8e1b-2a9d6c4f0e31"],"host.is_ot":true,"labels.VLAN":"777","labels.zone_name":"RFC1918","tags":["Controller","OT"],"host.hardware.vendor":"Example Vendor","host.class":"Controller","host.pera_level":1.0,"host.type":"Remote Terminal Unit"},"createdAt":"2024-08-29T17:58:32.705Z","lastSeenAt":"2024-09-05T14:13:46.949Z","connectedAssets":[]}}

@@ -1,0 +1,577 @@
+---
+description: >-
+  Normalize one Dragos Platform asset: vendor fields to dragos.asset.*, identity and
+  address fields to host.* and device.*. ECS entity mapping is in pipeline_ecs.
+processors:
+  - script:
+      tag: script_normalize_asset
+      description: >-
+        Writes the vendor fields of dragos.asset from the asset. Attribute keys are literal
+        dotted strings, so they are read with attrs.get(). Each value is read from the
+        effective key and, when that is empty, from the sensor-derived observed.* key. A
+        value of the wrong type is skipped and reported in error.message, so one bad value
+        never rejects the document. The customer labels go to one flattened field, and the
+        raw attributes, observed.* and override.* maps are not copied.
+      lang: painless
+      params:
+        observed: 'observed.'
+        labels_prefix: 'labels.'
+        skip_labels:
+          - x
+          - y
+        zone_id_keys:
+          - host.zone.id
+          - host.zone_id
+          - zoneId
+        zone_name_keys:
+          - host.zone.name
+          - labels.zone_name
+        strings:
+          class: host.class
+          vendor: host.vendor
+        hardware:
+          vendor: host.hardware.vendor
+          model: host.hardware.model
+          family: host.hardware.family
+          series: host.hardware.series
+          serial: host.hardware.serial
+          firmware_version: host.hardware.firmware.version
+      source: |-
+        // Shared helpers typeName(), isEmpty(), str(), strList(), bool() and whole():
+        // script_normalize_asset and script_normalize_host each carry a copy, because
+        // ingest scripts cannot share functions. Keep the two copies identical.
+        String typeName(def v) {
+          if (v == null) { return 'null'; }
+          if (v instanceof String) { return 'string'; }
+          if (v instanceof Number) { return 'number'; }
+          if (v instanceof Boolean) { return 'boolean'; }
+          if (v instanceof List) { return 'array'; }
+          return 'object';
+        }
+        boolean isEmpty(def v) {
+          if (v == null) { return true; }
+          if (v instanceof String) { return ((String) v).trim().isEmpty(); }
+          if (v instanceof List) { return ((List) v).isEmpty(); }
+          if (v instanceof Map) { return ((Map) v).isEmpty(); }
+          return false;
+        }
+        // Effective value first, then the sensor-derived observed.<key> when the
+        // effective one is missing or empty. A value of the wrong type is reported
+        // and skipped.
+        String str(Map attrs, String key, List errs, String observed) {
+          for (String k : [key, observed + key]) {
+            def v = attrs.get(k);
+            if (v instanceof String) {
+              String s = ((String) v).trim();
+              if (!s.isEmpty()) { return s; }
+            } else if (!isEmpty(v)) {
+              errs.add("attribute '" + k + "' is " + typeName(v) + ", expected a string: ignored");
+            }
+          }
+          return null;
+        }
+        List strList(Map attrs, String key, List errs, String observed) {
+          List out = new ArrayList();
+          for (String k : [key, observed + key]) {
+            def v = attrs.get(k);
+            if (v == null) { continue; }
+            List items = new ArrayList();
+            if (v instanceof List) { items = (List) v; }
+            else if (v instanceof String) { items.add(v); }
+            else { errs.add("attribute '" + k + "' is " + typeName(v) + ", expected an array of strings: ignored"); continue; }
+            boolean bad = false;
+            for (def i : items) {
+              if (i instanceof String) {
+                String s = ((String) i).trim();
+                if (!s.isEmpty() && !out.contains(s)) { out.add(s); }
+              } else if (i != null) { bad = true; }
+            }
+            if (bad) { errs.add("attribute '" + k + "' has items that are not strings: those items ignored"); }
+            if (!out.isEmpty()) { return out; }
+          }
+          return out;
+        }
+        Boolean bool(Map attrs, String key, List errs, String observed) {
+          for (String k : [key, observed + key]) {
+            def v = attrs.get(k);
+            if (v instanceof Boolean) { return (Boolean) v; }
+            if (v instanceof String) {
+              String s = ((String) v).trim().toLowerCase();
+              if (s.equals('true')) { return true; }
+              if (s.equals('false')) { return false; }
+              if (s.isEmpty()) { continue; }
+            }
+            if (!isEmpty(v)) { errs.add("attribute '" + k + "' is " + typeName(v) + " '" + v + "', expected a boolean: ignored"); }
+          }
+          return null;
+        }
+        Long whole(def v) {
+          if (v instanceof Number && ((Number) v).doubleValue() == Math.floor(((Number) v).doubleValue())) {
+            return ((Number) v).longValue();
+          }
+          return null;
+        }
+
+        Map w = ctx._tmp.w;
+        Map asset = (Map) w.asset;
+        Map attrs = asset.attributes instanceof Map ? (Map) asset.attributes : new HashMap();
+        List errs = new ArrayList();
+        Map da = new HashMap();
+
+        da.id = whole(asset.id);
+        if (w.snapshot.sitestore instanceof String) { da.sitestore = ((String) w.snapshot.sitestore).trim().toLowerCase(); }
+        da.snapshot_started = w.snapshot.started;
+        List old = new ArrayList();
+        if (asset.oldIds instanceof List) {
+          for (def o : (List) asset.oldIds) {
+            Long l = whole(o);
+            if (l != null && !old.contains(l)) { old.add(l); }
+          }
+        } else if (asset.oldIds != null) {
+          errs.add("oldIds is " + typeName(asset.oldIds) + ", expected an array: ignored");
+        }
+        if (!old.isEmpty()) { da.old_ids = old; }
+        for (def e : [['createdAt', 'created_at'], ['lastSeenAt', 'last_seen_at']]) {
+          def v = asset.get(e[0]);
+          if (v instanceof String && !((String) v).trim().isEmpty()) { da.put(e[1], ((String) v).trim()); }
+          else if (!isEmpty(v)) { errs.add(e[0] + " is " + typeName(v) + ", expected a date string: ignored"); }
+        }
+
+        for (def e : params.strings.entrySet()) {
+          String s = str(attrs, e.getValue(), errs, params.observed);
+          if (s != null) { da.put(e.getKey(), s); }
+        }
+        Map hw = new HashMap();
+        for (def e : params.hardware.entrySet()) {
+          String s = str(attrs, e.getValue(), errs, params.observed);
+          if (s != null) { hw.put(e.getKey(), s); }
+        }
+        if (!hw.isEmpty()) { da.hardware = hw; }
+
+        Boolean isOt = bool(attrs, 'host.is_ot', errs, params.observed);
+        if (isOt != null) { da.is_ot = isOt; }
+        Boolean baselined = bool(attrs, 'isBaselined', errs, params.observed);
+        if (baselined != null) { da.baselined = baselined; }
+        if (asset.connectedRootDevice instanceof Boolean) { da.connected_root_device = asset.connectedRootDevice; }
+        else if (asset.connectedRootDevice != null) { errs.add("connectedRootDevice is " + typeName(asset.connectedRootDevice) + ", expected a boolean: ignored"); }
+        for (String k : ['host.pera_level', params.observed + 'host.pera_level']) {
+          def v = attrs.get(k);
+          if (v instanceof Number) { da.pera_level = ((Number) v).doubleValue(); break; }
+          if (!isEmpty(v)) { errs.add("attribute '" + k + "' is " + typeName(v) + " '" + v + "', expected a number: ignored"); }
+        }
+
+        Map zone = new HashMap();
+        for (String k : params.zone_id_keys) {
+          for (String kk : [k, params.observed + k]) {
+            def v = attrs.get(kk);
+            Long l = whole(v);
+            if (l != null) { zone.id = l; break; }
+            if (!isEmpty(v)) { errs.add("attribute '" + kk + "' is " + typeName(v) + ", expected a whole number: ignored"); }
+          }
+          if (zone.containsKey('id')) { break; }
+        }
+        for (String k : params.zone_name_keys) {
+          String s = str(attrs, k, errs, params.observed);
+          if (s != null) { zone.name = s; break; }
+        }
+        if (!zone.isEmpty()) { da.zone = zone; }
+
+        List tags = strList(attrs, 'tags', errs, params.observed);
+        if (!tags.isEmpty()) { da.tags = tags; }
+
+        List connected = new ArrayList();
+        if (asset.connectedAssets instanceof List) {
+          for (def c : (List) asset.connectedAssets) {
+            if (c instanceof Map) {
+              Long l = whole(c.assetId);
+              if (l != null && !connected.contains(l)) { connected.add(l); }
+            }
+          }
+        }
+        if (!connected.isEmpty()) { da.connected_assets = connected; }
+
+        List addressIds = new ArrayList();
+        List networks = strList(attrs, 'related.network', errs, params.observed);
+        List observers = strList(attrs, 'related.observer', errs, params.observed);
+        if (asset.addresses instanceof List) {
+          for (def a : (List) asset.addresses) {
+            if (!(a instanceof Map) || a.associatedAtTimeOfRequest == false) { continue; }
+            Long l = whole(a.id);
+            if (l != null && !addressIds.contains(l)) { addressIds.add(l); }
+            if (a.networkId instanceof String && !((String) a.networkId).trim().isEmpty() && !networks.contains(((String) a.networkId).trim())) {
+              networks.add(((String) a.networkId).trim());
+            }
+            if (a.collectors instanceof List) {
+              for (def c : (List) a.collectors) {
+                if (c instanceof Map && c.midpointId instanceof String && !((String) c.midpointId).trim().isEmpty() && !observers.contains(((String) c.midpointId).trim())) {
+                  observers.add(((String) c.midpointId).trim());
+                }
+              }
+            }
+          }
+        }
+        if (!addressIds.isEmpty()) { da.address_ids = addressIds; }
+        if (!networks.isEmpty()) { da.network_ids = networks; }
+        if (!observers.isEmpty()) { da.observer_ids = observers; }
+
+        // Customer labels: the labels. prefix is removed, keys keep their spaces.
+        Map labels = new HashMap();
+        for (String pre : [params.labels_prefix, params.observed + params.labels_prefix]) {
+          for (def e : attrs.entrySet()) {
+            String k = String.valueOf(e.getKey());
+            if (!k.startsWith(pre)) { continue; }
+            String name = k.substring(pre.length());
+            if (name.isEmpty() || params.skip_labels.contains(name) || labels.containsKey(name) || isEmpty(e.getValue())) { continue; }
+            labels.put(name, e.getValue());
+          }
+        }
+        if (!labels.isEmpty()) { da.labels = labels; }
+
+        Map d = new HashMap();
+        d.asset = da;
+        ctx.dragos = d;
+
+        // Host of the configured URL without a port, for the entity id.
+        String site = String.valueOf(w.snapshot.sitestore).trim().toLowerCase();
+        if (site.startsWith('[')) {
+          int close = site.indexOf(']');
+          if (close > 0) { site = site.substring(0, close + 1); }
+        } else if (site.indexOf(':') >= 0 && site.indexOf(':') == site.lastIndexOf(':')) {
+          site = site.substring(0, site.indexOf(':'));
+        }
+        ctx._tmp.sitestore_host = site;
+        if (!errs.isEmpty()) {
+          List msgs = new ArrayList();
+          if (ctx.error == null) { ctx.error = new HashMap(); }
+          def m = ctx.error.message;
+          if (m instanceof List) { msgs.addAll((List) m); } else if (m != null) { msgs.add(m); }
+          msgs.addAll(errs);
+          ctx.error.message = msgs;
+        }
+
+  - script:
+      tag: script_normalize_host
+      description: >-
+        Builds host.* and device.* from the attribute shortcuts and addresses[]. IP, MAC,
+        HOSTNAME and DOMAIN addresses are merged with the host.ip, host.mac, host.hostname
+        and host.domain attributes; an address whose association has expired
+        (associatedAtTimeOfRequest is false) and the SLOT, INTERFACE and RACK types are
+        skipped. Values are trimmed and de-duplicated, MACs are upper case with hyphens as
+        ECS wants, and a value that is not an IP address is skipped and reported. When the
+        name is the placeholder "Asset <id>" and a hostname is known, the first hostname is
+        the host name. The existing host object (for example the agent host) is replaced.
+      lang: painless
+      params:
+        observed: 'observed.'
+        placeholder_prefix: 'Asset '
+        address_types:
+          IP: ip
+          MAC: mac
+          HOSTNAME: hostname
+          DOMAIN: domain
+        os:
+          name: host.os.name
+          family: host.os.family
+          version: host.os.version
+          platform: host.os.platform
+          full: host.os.full
+          kernel: host.os.kernel
+      source: |-
+        // Shared helpers typeName(), isEmpty(), str(), strList(), bool() and whole():
+        // script_normalize_asset and script_normalize_host each carry a copy, because
+        // ingest scripts cannot share functions. Keep the two copies identical.
+        String typeName(def v) {
+          if (v == null) { return 'null'; }
+          if (v instanceof String) { return 'string'; }
+          if (v instanceof Number) { return 'number'; }
+          if (v instanceof Boolean) { return 'boolean'; }
+          if (v instanceof List) { return 'array'; }
+          return 'object';
+        }
+        boolean isEmpty(def v) {
+          if (v == null) { return true; }
+          if (v instanceof String) { return ((String) v).trim().isEmpty(); }
+          if (v instanceof List) { return ((List) v).isEmpty(); }
+          if (v instanceof Map) { return ((Map) v).isEmpty(); }
+          return false;
+        }
+        // Effective value first, then the sensor-derived observed.<key> when the
+        // effective one is missing or empty. A value of the wrong type is reported
+        // and skipped.
+        String str(Map attrs, String key, List errs, String observed) {
+          for (String k : [key, observed + key]) {
+            def v = attrs.get(k);
+            if (v instanceof String) {
+              String s = ((String) v).trim();
+              if (!s.isEmpty()) { return s; }
+            } else if (!isEmpty(v)) {
+              errs.add("attribute '" + k + "' is " + typeName(v) + ", expected a string: ignored");
+            }
+          }
+          return null;
+        }
+        List strList(Map attrs, String key, List errs, String observed) {
+          List out = new ArrayList();
+          for (String k : [key, observed + key]) {
+            def v = attrs.get(k);
+            if (v == null) { continue; }
+            List items = new ArrayList();
+            if (v instanceof List) { items = (List) v; }
+            else if (v instanceof String) { items.add(v); }
+            else { errs.add("attribute '" + k + "' is " + typeName(v) + ", expected an array of strings: ignored"); continue; }
+            boolean bad = false;
+            for (def i : items) {
+              if (i instanceof String) {
+                String s = ((String) i).trim();
+                if (!s.isEmpty() && !out.contains(s)) { out.add(s); }
+              } else if (i != null) { bad = true; }
+            }
+            if (bad) { errs.add("attribute '" + k + "' has items that are not strings: those items ignored"); }
+            if (!out.isEmpty()) { return out; }
+          }
+          return out;
+        }
+        Boolean bool(Map attrs, String key, List errs, String observed) {
+          for (String k : [key, observed + key]) {
+            def v = attrs.get(k);
+            if (v instanceof Boolean) { return (Boolean) v; }
+            if (v instanceof String) {
+              String s = ((String) v).trim().toLowerCase();
+              if (s.equals('true')) { return true; }
+              if (s.equals('false')) { return false; }
+              if (s.isEmpty()) { continue; }
+            }
+            if (!isEmpty(v)) { errs.add("attribute '" + k + "' is " + typeName(v) + " '" + v + "', expected a boolean: ignored"); }
+          }
+          return null;
+        }
+        Long whole(def v) {
+          if (v instanceof Number && ((Number) v).doubleValue() == Math.floor(((Number) v).doubleValue())) {
+            return ((Number) v).longValue();
+          }
+          return null;
+        }
+
+        // IPv4 as four decimal octets (0 to 255, no leading zeros), the form that the
+        // Elasticsearch IP parser accepts.
+        boolean v4(String s) {
+          String[] parts = s.splitOnToken('.');
+          if (parts.length != 4) { return false; }
+          for (String p : parts) {
+            if (p.isEmpty() || p.length() > 3 || (p.length() > 1 && p.charAt(0) == (char) '0')) { return false; }
+            for (int i = 0; i < p.length(); i++) {
+              if (!Character.isDigit(p.charAt(i))) { return false; }
+            }
+            if (Integer.parseInt(p) > 255) { return false; }
+          }
+          return true;
+        }
+        // Number of 16-bit groups in one side of an IPv6 address (colon-separated
+        // groups of 1 to 4 hex digits; with tail, the last group may be an embedded
+        // IPv4 address, worth two groups), or -1 when the side is malformed.
+        int v6groups(String part, boolean tail) {
+          if (part.isEmpty()) { return 0; }
+          String[] groups = part.splitOnToken(':');
+          int n = 0;
+          for (int g = 0; g < groups.length; g++) {
+            String x = groups[g];
+            if (tail && g == groups.length - 1 && x.indexOf('.') >= 0) {
+              if (!v4(x)) { return -1; }
+              n += 2;
+              continue;
+            }
+            if (x.isEmpty() || x.length() > 4) { return -1; }
+            for (int i = 0; i < x.length(); i++) {
+              if (Character.digit(x.charAt(i), 16) < 0) { return -1; }
+            }
+            n++;
+          }
+          return n;
+        }
+        // The address without its zone (%eth0), or null when it is not an IP
+        // address. IPv6 follows the Elasticsearch IP parser: 8 groups, or at most 7
+        // around a single "::", so that the ip field never rejects a kept value.
+        String ip(String raw) {
+          String s = raw.trim();
+          int z = s.indexOf('%');
+          if (z >= 0) { s = s.substring(0, z); }
+          if (s.isEmpty() || s.length() > 45) { return null; }
+          if (s.indexOf(':') < 0) { return v4(s) ? s : null; }
+          int dbl = s.indexOf('::');
+          if (dbl < 0) { return v6groups(s, true) == 8 ? s : null; }
+          if (s.indexOf('::', dbl + 1) >= 0) { return null; }
+          int left = v6groups(s.substring(0, dbl), false);
+          int right = v6groups(s.substring(dbl + 2), true);
+          return (left < 0 || right < 0 || left + right > 7) ? null : s;
+        }
+        void addUnique(List l, String v, boolean ignoreCase) {
+          if (v == null) { return; }
+          for (def x : l) {
+            if (ignoreCase ? ((String) x).equalsIgnoreCase(v) : x.equals(v)) { return; }
+          }
+          l.add(v);
+        }
+        boolean placeholder(String s, String prefix) {
+          if (!s.startsWith(prefix) || s.length() == prefix.length()) { return false; }
+          for (int i = prefix.length(); i < s.length(); i++) {
+            if (!Character.isDigit(s.charAt(i))) { return false; }
+          }
+          return true;
+        }
+
+        Map asset = (Map) ctx._tmp.w.asset;
+        Map attrs = asset.attributes instanceof Map ? (Map) asset.attributes : new HashMap();
+        List errs = new ArrayList();
+        Map lists = new HashMap();
+        for (def e : params.address_types.entrySet()) { lists.put(e.getValue(), new ArrayList()); }
+
+        for (def e : [['host.ip', 'ip'], ['host.mac', 'mac'], ['host.hostname', 'hostname'], ['host.domain', 'domain']]) {
+          for (def v : strList(attrs, e[0], errs, params.observed)) { ((List) lists.get(e[1])).add(v); }
+        }
+        if (asset.addresses instanceof List) {
+          for (def a : (List) asset.addresses) {
+            if (!(a instanceof Map) || a.associatedAtTimeOfRequest == false || !(a.type instanceof String) || !(a.value instanceof String)) { continue; }
+            def kind = params.address_types.get(((String) a.type).trim().toUpperCase());
+            String v = ((String) a.value).trim();
+            if (kind != null && !v.isEmpty()) { ((List) lists.get(kind)).add(v); }
+          }
+        }
+
+        List ips = new ArrayList();
+        for (def v : (List) lists.get('ip')) {
+          String n = ip((String) v);
+          if (n == null) { errs.add("address '" + v + "' is not an IP address: ignored"); }
+          else { addUnique(ips, n, true); }
+        }
+        List macs = new ArrayList();
+        for (def v : (List) lists.get('mac')) {
+          addUnique(macs, ((String) v).toUpperCase().replace(':', '-'), false);
+        }
+        List hostnames = new ArrayList();
+        for (def v : (List) lists.get('hostname')) { addUnique(hostnames, (String) v, true); }
+        List domains = new ArrayList();
+        for (def v : (List) lists.get('domain')) { addUnique(domains, (String) v, true); }
+
+        Map host = new HashMap();
+        String name = str(attrs, 'host.name', errs, params.observed);
+        if ((name == null || placeholder(name, params.placeholder_prefix)) && !hostnames.isEmpty()) { name = (String) hostnames.get(0); }
+        if (name != null) { host.name = name; }
+        if (!hostnames.isEmpty()) { host.hostname = hostnames; }
+        if (!domains.isEmpty()) { host.domain = domains; }
+        if (!ips.isEmpty()) { host.ip = ips; }
+        if (!macs.isEmpty()) { host.mac = macs; }
+        String arch = str(attrs, 'host.architecture', errs, params.observed);
+        if (arch != null) { host.architecture = arch; }
+        String type = str(attrs, 'host.type', errs, params.observed);
+        if (type != null) { host.type = type; }
+        Map os = new HashMap();
+        for (def e : params.os.entrySet()) {
+          String s = str(attrs, e.getValue(), errs, params.observed);
+          if (s != null) { os.put(e.getKey(), s); }
+        }
+        if (!os.isEmpty()) { host.os = os; }
+        ctx.host = host;
+
+        Map device = new HashMap();
+        String maker = str(attrs, 'host.hardware.vendor', errs, params.observed);
+        if (maker == null) { maker = str(attrs, 'host.vendor', errs, params.observed); }
+        if (maker != null) { device.manufacturer = maker; }
+        String model = str(attrs, 'host.hardware.model', errs, params.observed);
+        if (model != null) { device.put('model', ['identifier': model]); }
+        String serial = str(attrs, 'host.hardware.serial', errs, params.observed);
+        if (serial != null) { device.serial_number = serial; }
+        if (!device.isEmpty()) { ctx.device = device; }
+
+        if (!errs.isEmpty()) {
+          List msgs = new ArrayList();
+          if (ctx.error == null) { ctx.error = new HashMap(); }
+          def m = ctx.error.message;
+          if (m instanceof List) { msgs.addAll((List) m); } else if (m != null) { msgs.add(m); }
+          msgs.addAll(errs);
+          ctx.error.message = msgs;
+        }
+
+  - convert:
+      tag: convert_host_ip
+      description: >-
+        Safety net. script_normalize_host keeps only values that the Elasticsearch IP
+        parser accepts and reports each other value, so this should never fail. If it
+        does, the list is removed and reported, and the document is still indexed.
+      field: host.ip
+      type: ip
+      ignore_missing: true
+      on_failure:
+        - remove:
+            tag: remove_host_ip_on_failure
+            field: host.ip
+            ignore_missing: true
+        - append:
+            tag: append_error_message_convert_host_ip
+            field: error.message
+            value: "Processor '{{{_ingest.on_failure_processor_type}}}' with tag '{{{_ingest.on_failure_processor_tag}}}' in pipeline '{{{_ingest.pipeline}}}' failed with message '{{{_ingest.on_failure_message}}}'"
+
+  - date:
+      tag: date_snapshot_started
+      field: dragos.asset.snapshot_started
+      target_field: dragos.asset.snapshot_started
+      formats:
+        - ISO8601
+      if: ctx.dragos?.asset?.snapshot_started != null
+      on_failure:
+        - remove:
+            tag: remove_snapshot_started_on_failure
+            field: dragos.asset.snapshot_started
+            ignore_missing: true
+        - append:
+            tag: append_error_message_date_snapshot_started
+            field: error.message
+            value: "Processor '{{{_ingest.on_failure_processor_type}}}' with tag '{{{_ingest.on_failure_processor_tag}}}' in pipeline '{{{_ingest.pipeline}}}' failed with message '{{{_ingest.on_failure_message}}}'"
+
+  - date:
+      tag: date_created_at
+      field: dragos.asset.created_at
+      target_field: dragos.asset.created_at
+      formats:
+        - ISO8601
+      if: ctx.dragos?.asset?.created_at != null
+      on_failure:
+        - remove:
+            tag: remove_created_at_on_failure
+            field: dragos.asset.created_at
+            ignore_missing: true
+        - append:
+            tag: append_error_message_date_created_at
+            field: error.message
+            value: "Processor '{{{_ingest.on_failure_processor_type}}}' with tag '{{{_ingest.on_failure_processor_tag}}}' in pipeline '{{{_ingest.pipeline}}}' failed with message '{{{_ingest.on_failure_message}}}'"
+
+  - date:
+      tag: date_last_seen_at
+      field: dragos.asset.last_seen_at
+      target_field: dragos.asset.last_seen_at
+      formats:
+        - ISO8601
+      if: ctx.dragos?.asset?.last_seen_at != null
+      on_failure:
+        - remove:
+            tag: remove_last_seen_at_on_failure
+            field: dragos.asset.last_seen_at
+            ignore_missing: true
+        - append:
+            tag: append_error_message_date_last_seen_at
+            field: error.message
+            value: "Processor '{{{_ingest.on_failure_processor_type}}}' with tag '{{{_ingest.on_failure_processor_tag}}}' in pipeline '{{{_ingest.pipeline}}}' failed with message '{{{_ingest.on_failure_message}}}'"
+
+on_failure:
+  - append:
+      tag: append_pipeline_normalize_error_message
+      field: error.message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}in pipeline '{{{ _ingest.on_failure_pipeline }}}'
+        failed with message '{{{ _ingest.on_failure_message }}}'
+        (handled by pipeline '{{{ _ingest.pipeline }}}')
+  - set:
+      tag: set_pipeline_normalize_error_to_event_kind
+      field: event.kind
+      value: pipeline_error

@@ -1,0 +1,2398 @@
+{
+    "attributes": {
+        "title": "[Logs Dragos] Asset Inventory",
+        "description": "Current Dragos Platform asset inventory from the latest assets transform: devices by Purdue level, zone, OT or IT, class, type and manufacturer, hardware models and firmware versions, the newest devices and the devices no Dragos sensor has seen for over 7 days. Shows devices listed in a snapshot of the last 3 days and ignores the dashboard time range.",
+        "panelsJSON": [
+            {
+                "panelIndex": "154bce38-fc12-e8d3-d286-356bda8ca15d",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 5,
+                    "i": "154bce38-fc12-e8d3-d286-356bda8ca15d"
+                },
+                "type": "visualization",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "savedVis": {
+                        "type": "markdown",
+                        "id": "",
+                        "title": "",
+                        "description": "",
+                        "params": {
+                            "fontSize": 12,
+                            "openLinksInNewTab": false,
+                            "markdown": "**Overview**\n\nThe current Dragos Platform asset inventory. Each device counts once per SiteStore, so collect each SiteStore in only one namespace. The host ID is `<SiteStore host>/<asset ID>`. The integration collects the full inventory in every run (every 24 hours by default), and a device that is not listed in a snapshot for 3 days drops out of this view. Purdue (PERA) levels: 0 process, 1 basic control, 2 supervisory control, 3 site operations, 3.5 DMZ, 4 and 5 enterprise. Each breakdown counts only the devices that have its value, and empty table cells show `-`. Devices without a last-seen time are not counted or listed as not seen for over 7 days."
+                        },
+                        "uiState": {},
+                        "data": {
+                            "aggs": [],
+                            "searchSource": {
+                                "query": {
+                                    "query": "",
+                                    "language": "kuery"
+                                },
+                                "filter": []
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "panelIndex": "06ee2a56-8edb-c732-f44a-107679585b36",
+                "gridData": {
+                    "x": 0,
+                    "y": 5,
+                    "w": 8,
+                    "h": 5,
+                    "i": "06ee2a56-8edb-c732-f44a-107679585b36"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "d16603a5-3675-dd0a-79f6-6bbc8c7ac3c0",
+                                "layerType": "data",
+                                "metricAccessor": "4224d756-7851-e45e-a6c2-232939e5c6bb",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| STATS devices = COUNT(*)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "d16603a5-3675-dd0a-79f6-6bbc8c7ac3c0": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| STATS devices = COUNT(*)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "4224d756-7851-e45e-a6c2-232939e5c6bb",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "4224d756-7851-e45e-a6c2-232939e5c6bb",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "c391b778-80f2-afe9-3ca6-7ad157024541",
+                "gridData": {
+                    "x": 8,
+                    "y": 5,
+                    "w": 8,
+                    "h": 5,
+                    "i": "c391b778-80f2-afe9-3ca6-7ad157024541"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "e662aa9c-0900-0d78-2169-54cffd9e406c",
+                                "layerType": "data",
+                                "metricAccessor": "5b6a9283-988e-12f8-6870-f044e1182ddf",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.is_ot == true\n| STATS devices = COUNT(*)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "e662aa9c-0900-0d78-2169-54cffd9e406c": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.is_ot == true\n| STATS devices = COUNT(*)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "5b6a9283-988e-12f8-6870-f044e1182ddf",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "5b6a9283-988e-12f8-6870-f044e1182ddf",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "82db78a0-f30b-2093-e552-f9707eb53009",
+                "gridData": {
+                    "x": 16,
+                    "y": 5,
+                    "w": 8,
+                    "h": 5,
+                    "i": "82db78a0-f30b-2093-e552-f9707eb53009"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "9ab65ff3-dcd3-f4b5-c3be-19891c6ef845",
+                                "layerType": "data",
+                                "metricAccessor": "216f92a5-606e-6fd1-aaee-7cb3e55ee289",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.is_ot == false\n| STATS devices = COUNT(*)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "9ab65ff3-dcd3-f4b5-c3be-19891c6ef845": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.is_ot == false\n| STATS devices = COUNT(*)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "216f92a5-606e-6fd1-aaee-7cb3e55ee289",
+                                                    "label": "IT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "216f92a5-606e-6fd1-aaee-7cb3e55ee289",
+                                                    "label": "IT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "c91aa592-2c22-29ee-ca9f-2b12cc00c475",
+                "gridData": {
+                    "x": 24,
+                    "y": 5,
+                    "w": 8,
+                    "h": 5,
+                    "i": "c91aa592-2c22-29ee-ca9f-2b12cc00c475"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "b9343aea-f952-122e-1d34-1a56162dff09",
+                                "layerType": "data",
+                                "metricAccessor": "2c976b4a-793a-e4cc-34c6-4091c2bea032",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| STATS sitestores = COUNT_DISTINCT(dragos.asset.sitestore)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "b9343aea-f952-122e-1d34-1a56162dff09": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| STATS sitestores = COUNT_DISTINCT(dragos.asset.sitestore)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "sitestores",
+                                                    "columnId": "2c976b4a-793a-e4cc-34c6-4091c2bea032",
+                                                    "label": "SiteStores",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "sitestores",
+                                                    "columnId": "2c976b4a-793a-e4cc-34c6-4091c2bea032",
+                                                    "label": "SiteStores",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "c44f5f92-d0be-228f-f30a-2eeb1f0c9c4a",
+                "gridData": {
+                    "x": 32,
+                    "y": 5,
+                    "w": 8,
+                    "h": 5,
+                    "i": "c44f5f92-d0be-228f-f30a-2eeb1f0c9c4a"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "53be1c2e-1b3d-2013-e3e5-f9835e36216a",
+                                "layerType": "data",
+                                "metricAccessor": "10745701-e071-cea7-3ae1-c6e636604d0b",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.zone.name IS NOT NULL\n| EVAL zone = CONCAT(dragos.asset.sitestore, \"/\", dragos.asset.zone.name)\n| STATS zones = COUNT_DISTINCT(zone)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "53be1c2e-1b3d-2013-e3e5-f9835e36216a": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.zone.name IS NOT NULL\n| EVAL zone = CONCAT(dragos.asset.sitestore, \"/\", dragos.asset.zone.name)\n| STATS zones = COUNT_DISTINCT(zone)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "zones",
+                                                    "columnId": "10745701-e071-cea7-3ae1-c6e636604d0b",
+                                                    "label": "Zones",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "zones",
+                                                    "columnId": "10745701-e071-cea7-3ae1-c6e636604d0b",
+                                                    "label": "Zones",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "362ca00f-837b-8a81-a62e-2806485119f6",
+                "gridData": {
+                    "x": 40,
+                    "y": 5,
+                    "w": 8,
+                    "h": 5,
+                    "i": "362ca00f-837b-8a81-a62e-2806485119f6"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "a16a2ab5-4204-d4f3-4c15-16b4798edd9d",
+                                "layerType": "data",
+                                "metricAccessor": "32225c88-c029-9409-6b06-df9d27fc0440",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.last_seen_at < NOW() - 7 days\n| STATS devices = COUNT(*)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "a16a2ab5-4204-d4f3-4c15-16b4798edd9d": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.last_seen_at < NOW() - 7 days\n| STATS devices = COUNT(*)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "32225c88-c029-9409-6b06-df9d27fc0440",
+                                                    "label": "Not seen for over 7 days",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "32225c88-c029-9409-6b06-df9d27fc0440",
+                                                    "label": "Not seen for over 7 days",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "71c95872-34be-a6d5-21c7-48f82af69d50",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 24,
+                    "h": 17,
+                    "i": "71c95872-34be-a6d5-21c7-48f82af69d50",
+                    "sectionId": "351e3f5d-e327-7314-8013-85658f17d7be"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Devices by Purdue level",
+                        "visualizationType": "lnsXY",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "423fdc03-8020-5b40-dab9-5f69d8184293",
+                                        "accessors": [
+                                            "0ba8e6ab-e5dc-b336-1111-65c8d50b7f56"
+                                        ],
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "xAccessor": "ea0e78fc-4472-f619-272c-c658ade4b680",
+                                        "position": "top",
+                                        "showGridlines": false,
+                                        "splitAccessor": "84b89914-5209-a2e1-476b-63cad0911c03",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "default",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "preferredSeriesType": "bar_stacked",
+                                "legend": {
+                                    "isVisible": true,
+                                    "position": "bottom"
+                                },
+                                "valueLabels": "hide",
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                }
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.pera_level IS NOT NULL\n| EVAL pera = dragos.asset.pera_level\n| EVAL level = CASE(pera == 0, \"0 – Process\", pera == 1, \"1 – Basic control\", pera == 2, \"2 – Supervisory control\", pera == 3, \"3 – Site operations\", pera == 3.5, \"3.5 – DMZ\", pera == 4, \"4 – Enterprise\", pera == 5, \"5 – Enterprise\", TO_STRING(pera))\n| EVAL network = CASE(dragos.asset.is_ot == true, \"OT\", dragos.asset.is_ot == false, \"IT\", \"Not classified\")\n| STATS devices = COUNT(*) BY level, network\n| SORT level ASC, network ASC\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "423fdc03-8020-5b40-dab9-5f69d8184293": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.pera_level IS NOT NULL\n| EVAL pera = dragos.asset.pera_level\n| EVAL level = CASE(pera == 0, \"0 – Process\", pera == 1, \"1 – Basic control\", pera == 2, \"2 – Supervisory control\", pera == 3, \"3 – Site operations\", pera == 3.5, \"3.5 – DMZ\", pera == 4, \"4 – Enterprise\", pera == 5, \"5 – Enterprise\", TO_STRING(pera))\n| EVAL network = CASE(dragos.asset.is_ot == true, \"OT\", dragos.asset.is_ot == false, \"IT\", \"Not classified\")\n| STATS devices = COUNT(*) BY level, network\n| SORT level ASC, network ASC\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "0ba8e6ab-e5dc-b336-1111-65c8d50b7f56",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "level",
+                                                    "columnId": "ea0e78fc-4472-f619-272c-c658ade4b680",
+                                                    "label": "Purdue level",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "network",
+                                                    "columnId": "84b89914-5209-a2e1-476b-63cad0911c03",
+                                                    "label": "OT or IT",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "0ba8e6ab-e5dc-b336-1111-65c8d50b7f56",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "level",
+                                                    "columnId": "ea0e78fc-4472-f619-272c-c658ade4b680",
+                                                    "label": "Purdue level",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "network",
+                                                    "columnId": "84b89914-5209-a2e1-476b-63cad0911c03",
+                                                    "label": "OT or IT",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "0f4e4e58-f58a-0307-ae21-0f8397833ebc",
+                "gridData": {
+                    "x": 24,
+                    "y": 0,
+                    "w": 24,
+                    "h": 17,
+                    "i": "0f4e4e58-f58a-0307-ae21-0f8397833ebc",
+                    "sectionId": "351e3f5d-e327-7314-8013-85658f17d7be"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Top 10 zones",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "cdc81130-27dd-96e8-c0d1-5b4e392b6617",
+                                        "width": 280,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "1c2228a7-a167-bb5d-b346-b5819f5c2e10",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "37a3220e-679c-72d6-b828-8eca2e915b61",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.zone.name IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), it = SUM(CASE(dragos.asset.is_ot == false, 1, 0)) BY zone = dragos.asset.zone.name, sitestore = dragos.asset.sitestore\n| SORT devices DESC, zone ASC, sitestore ASC\n| LIMIT 10\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "37a3220e-679c-72d6-b828-8eca2e915b61": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.zone.name IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), it = SUM(CASE(dragos.asset.is_ot == false, 1, 0)) BY zone = dragos.asset.zone.name, sitestore = dragos.asset.sitestore\n| SORT devices DESC, zone ASC, sitestore ASC\n| LIMIT 10\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "zone",
+                                                    "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                                    "label": "Zone",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "sitestore",
+                                                    "columnId": "cdc81130-27dd-96e8-c0d1-5b4e392b6617",
+                                                    "label": "SiteStore",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "it",
+                                                    "columnId": "1c2228a7-a167-bb5d-b346-b5819f5c2e10",
+                                                    "label": "IT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "zone",
+                                                    "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                                    "label": "Zone",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "sitestore",
+                                                    "columnId": "cdc81130-27dd-96e8-c0d1-5b4e392b6617",
+                                                    "label": "SiteStore",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "it",
+                                                    "columnId": "1c2228a7-a167-bb5d-b346-b5819f5c2e10",
+                                                    "label": "IT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "16b64c21-b4a3-d258-1c24-98a322b53cf1",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 32,
+                    "h": 12,
+                    "i": "16b64c21-b4a3-d258-1c24-98a322b53cf1",
+                    "sectionId": "753ff3ac-a0f7-641b-57e8-ccbc40366faf"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Top 10 device classes",
+                        "visualizationType": "lnsXY",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "30d71f6b-1ec9-2283-a35b-150d037a0edb",
+                                        "accessors": [
+                                            "0ba8e6ab-e5dc-b336-1111-65c8d50b7f56"
+                                        ],
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "xAccessor": "1e31c991-5bcf-5038-a7f0-f58213f821db",
+                                        "position": "top",
+                                        "showGridlines": false,
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "default",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "preferredSeriesType": "bar_stacked",
+                                "legend": {
+                                    "isVisible": false,
+                                    "position": "right"
+                                },
+                                "valueLabels": "hide",
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                }
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.class IS NOT NULL\n| STATS devices = COUNT(*) BY class = dragos.asset.class\n| SORT devices DESC, class ASC\n| LIMIT 10\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "30d71f6b-1ec9-2283-a35b-150d037a0edb": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.class IS NOT NULL\n| STATS devices = COUNT(*) BY class = dragos.asset.class\n| SORT devices DESC, class ASC\n| LIMIT 10\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "0ba8e6ab-e5dc-b336-1111-65c8d50b7f56",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "class",
+                                                    "columnId": "1e31c991-5bcf-5038-a7f0-f58213f821db",
+                                                    "label": "Class",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "0ba8e6ab-e5dc-b336-1111-65c8d50b7f56",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "class",
+                                                    "columnId": "1e31c991-5bcf-5038-a7f0-f58213f821db",
+                                                    "label": "Class",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "b82e9dcd-fbc2-0220-3988-6f0453c6d49d",
+                "gridData": {
+                    "x": 32,
+                    "y": 0,
+                    "w": 16,
+                    "h": 12,
+                    "i": "b82e9dcd-fbc2-0220-3988-6f0453c6d49d",
+                    "sectionId": "753ff3ac-a0f7-641b-57e8-ccbc40366faf"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Baselined devices",
+                        "visualizationType": "lnsPie",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "1f51356e-8d6d-4c53-b03a-0ef259582191",
+                                        "layerType": "data",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "default",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        },
+                                        "primaryGroups": [
+                                            "41b85daf-6c64-4be2-f3ff-195c6cb287ce"
+                                        ],
+                                        "metrics": [
+                                            "4a5417d6-f0ba-a147-0ed6-9bdd254a5b00"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "categoryDisplay": "default",
+                                        "legendDisplay": "show",
+                                        "legendPosition": "right",
+                                        "nestedLegend": false,
+                                        "emptySizeRatio": 0.5
+                                    }
+                                ],
+                                "shape": "donut"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.baselined IS NOT NULL\n| EVAL baseline = CASE(dragos.asset.baselined, \"Baselined\", \"Not baselined\")\n| STATS devices = COUNT(*) BY baseline\n| SORT devices DESC\n| LIMIT 5\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "1f51356e-8d6d-4c53-b03a-0ef259582191": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.baselined IS NOT NULL\n| EVAL baseline = CASE(dragos.asset.baselined, \"Baselined\", \"Not baselined\")\n| STATS devices = COUNT(*) BY baseline\n| SORT devices DESC\n| LIMIT 5\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "4a5417d6-f0ba-a147-0ed6-9bdd254a5b00",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "baseline",
+                                                    "columnId": "41b85daf-6c64-4be2-f3ff-195c6cb287ce",
+                                                    "label": "Baseline",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "4a5417d6-f0ba-a147-0ed6-9bdd254a5b00",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "baseline",
+                                                    "columnId": "41b85daf-6c64-4be2-f3ff-195c6cb287ce",
+                                                    "label": "Baseline",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "7d203e58-240d-0662-ccb6-2640fff8ac88",
+                "gridData": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 24,
+                    "h": 17,
+                    "i": "7d203e58-240d-0662-ccb6-2640fff8ac88",
+                    "sectionId": "753ff3ac-a0f7-641b-57e8-ccbc40366faf"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Top 10 device types",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "dce21014-ed35-6da1-8003-b37f1b7feae7",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "b84b27b4-c55d-918d-c4ba-b73ff0da1f86",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "0ec8d429-4985-dcdd-2244-0e15eee70019",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE host.type IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), classes = VALUES(dragos.asset.class) BY type = host.type\n| EVAL classes = COALESCE(MV_CONCAT(MV_SORT(classes), \", \"), \"-\")\n| SORT devices DESC, type ASC\n| LIMIT 10\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "0ec8d429-4985-dcdd-2244-0e15eee70019": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE host.type IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), classes = VALUES(dragos.asset.class) BY type = host.type\n| EVAL classes = COALESCE(MV_CONCAT(MV_SORT(classes), \", \"), \"-\")\n| SORT devices DESC, type ASC\n| LIMIT 10\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "type",
+                                                    "columnId": "dce21014-ed35-6da1-8003-b37f1b7feae7",
+                                                    "label": "Type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "classes",
+                                                    "columnId": "b84b27b4-c55d-918d-c4ba-b73ff0da1f86",
+                                                    "label": "Class",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "type",
+                                                    "columnId": "dce21014-ed35-6da1-8003-b37f1b7feae7",
+                                                    "label": "Type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "classes",
+                                                    "columnId": "b84b27b4-c55d-918d-c4ba-b73ff0da1f86",
+                                                    "label": "Class",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "7649564d-726d-7ceb-9232-7e4ddd410d36",
+                "gridData": {
+                    "x": 24,
+                    "y": 12,
+                    "w": 24,
+                    "h": 17,
+                    "i": "7649564d-726d-7ceb-9232-7e4ddd410d36",
+                    "sectionId": "753ff3ac-a0f7-641b-57e8-ccbc40366faf"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Top 10 manufacturers",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "d926c7d6-c5a3-da68-6891-f040b228d11f",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "1800ea21-5fd3-c209-2d83-7fdb05469f10",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "f94e05f8-0dcd-fc6a-1e33-ea85c676da7c",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE device.manufacturer IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), models = COUNT_DISTINCT(device.model.identifier) BY manufacturer = device.manufacturer\n| SORT devices DESC, manufacturer ASC\n| LIMIT 10\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "f94e05f8-0dcd-fc6a-1e33-ea85c676da7c": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE device.manufacturer IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), models = COUNT_DISTINCT(device.model.identifier) BY manufacturer = device.manufacturer\n| SORT devices DESC, manufacturer ASC\n| LIMIT 10\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "manufacturer",
+                                                    "columnId": "d926c7d6-c5a3-da68-6891-f040b228d11f",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "models",
+                                                    "columnId": "1800ea21-5fd3-c209-2d83-7fdb05469f10",
+                                                    "label": "Hardware models",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "manufacturer",
+                                                    "columnId": "d926c7d6-c5a3-da68-6891-f040b228d11f",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "models",
+                                                    "columnId": "1800ea21-5fd3-c209-2d83-7fdb05469f10",
+                                                    "label": "Hardware models",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "bb79ae32-f67e-7cf1-0d87-5456942deb37",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 18,
+                    "i": "bb79ae32-f67e-7cf1-0d87-5456942deb37",
+                    "sectionId": "433cbba9-500b-820a-837a-a2f71b5c4be2"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Devices not seen for over 7 days (up to 100)",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "9594d0e8-856e-2bf5-f236-96db00cabecb",
+                                        "width": 225,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "6474e334-14d0-377e-bda1-f35f459d4c17",
+                                        "width": 320,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "0bf9416d-f92b-df88-b6fe-258b659d2133",
+                                        "width": 250,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "7c805930-f1f2-e267-9c83-78d2110916f9",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "3f10426c-daeb-1656-e234-ee3ed6ec553a",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "fb2809fc-1ae4-46a3-f7d0-fa349bd096c2",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "76fc76f2-0ef8-3bfb-f7f5-9e107859e6cf",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "1150205f-dda5-4303-2b10-5f0272ac78c8",
+                                        "width": 110,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "4f85bed4-dbb3-d3c4-a2ff-2b768b31e44b",
+                                        "width": 90,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    }
+                                ],
+                                "layerId": "c6307d6a-3e82-02db-0c95-148bdc84ece5",
+                                "layerType": "data",
+                                "paging": {
+                                    "size": 10,
+                                    "enabled": true
+                                }
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.last_seen_at < NOW() - 7 days\n| SORT dragos.asset.last_seen_at ASC, host.id ASC\n| LIMIT 100\n| EVAL pera = dragos.asset.pera_level\n| EVAL host.name = COALESCE(host.name, \"-\"), host.ip = COALESCE(MV_CONCAT(TO_STRING(host.ip), \", \"), \"-\"), host.mac = COALESCE(MV_CONCAT(host.mac, \", \"), \"-\"), host.type = COALESCE(host.type, \"-\"), zone = COALESCE(dragos.asset.zone.name, \"-\"), device.manufacturer = COALESCE(device.manufacturer, \"-\"), purdue = CASE(pera IS NULL, \"-\", pera == FLOOR(pera), TO_STRING(TO_INTEGER(pera)), TO_STRING(pera)), network = CASE(dragos.asset.is_ot == true, \"OT\", dragos.asset.is_ot == false, \"IT\", \"-\")\n| KEEP dragos.asset.last_seen_at, host.name, host.id, host.ip, host.mac, host.type, zone, device.manufacturer, purdue, network\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "c6307d6a-3e82-02db-0c95-148bdc84ece5": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.last_seen_at < NOW() - 7 days\n| SORT dragos.asset.last_seen_at ASC, host.id ASC\n| LIMIT 100\n| EVAL pera = dragos.asset.pera_level\n| EVAL host.name = COALESCE(host.name, \"-\"), host.ip = COALESCE(MV_CONCAT(TO_STRING(host.ip), \", \"), \"-\"), host.mac = COALESCE(MV_CONCAT(host.mac, \", \"), \"-\"), host.type = COALESCE(host.type, \"-\"), zone = COALESCE(dragos.asset.zone.name, \"-\"), device.manufacturer = COALESCE(device.manufacturer, \"-\"), purdue = CASE(pera IS NULL, \"-\", pera == FLOOR(pera), TO_STRING(TO_INTEGER(pera)), TO_STRING(pera)), network = CASE(dragos.asset.is_ot == true, \"OT\", dragos.asset.is_ot == false, \"IT\", \"-\")\n| KEEP dragos.asset.last_seen_at, host.name, host.id, host.ip, host.mac, host.type, zone, device.manufacturer, purdue, network\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "dragos.asset.last_seen_at",
+                                                    "columnId": "9594d0e8-856e-2bf5-f236-96db00cabecb",
+                                                    "label": "Last seen",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.name",
+                                                    "columnId": "6474e334-14d0-377e-bda1-f35f459d4c17",
+                                                    "label": "Device",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.id",
+                                                    "columnId": "0bf9416d-f92b-df88-b6fe-258b659d2133",
+                                                    "label": "Host ID",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.ip",
+                                                    "columnId": "7c805930-f1f2-e267-9c83-78d2110916f9",
+                                                    "label": "IP addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.mac",
+                                                    "columnId": "3f10426c-daeb-1656-e234-ee3ed6ec553a",
+                                                    "label": "MAC addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.type",
+                                                    "columnId": "fb2809fc-1ae4-46a3-f7d0-fa349bd096c2",
+                                                    "label": "Type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "zone",
+                                                    "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                                    "label": "Zone",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "device.manufacturer",
+                                                    "columnId": "76fc76f2-0ef8-3bfb-f7f5-9e107859e6cf",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "purdue",
+                                                    "columnId": "1150205f-dda5-4303-2b10-5f0272ac78c8",
+                                                    "label": "Purdue level",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "network",
+                                                    "columnId": "4f85bed4-dbb3-d3c4-a2ff-2b768b31e44b",
+                                                    "label": "OT or IT",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "dragos.asset.last_seen_at",
+                                                    "columnId": "9594d0e8-856e-2bf5-f236-96db00cabecb",
+                                                    "label": "Last seen",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.name",
+                                                    "columnId": "6474e334-14d0-377e-bda1-f35f459d4c17",
+                                                    "label": "Device",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.id",
+                                                    "columnId": "0bf9416d-f92b-df88-b6fe-258b659d2133",
+                                                    "label": "Host ID",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.ip",
+                                                    "columnId": "7c805930-f1f2-e267-9c83-78d2110916f9",
+                                                    "label": "IP addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.mac",
+                                                    "columnId": "3f10426c-daeb-1656-e234-ee3ed6ec553a",
+                                                    "label": "MAC addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.type",
+                                                    "columnId": "fb2809fc-1ae4-46a3-f7d0-fa349bd096c2",
+                                                    "label": "Type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "zone",
+                                                    "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                                    "label": "Zone",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "device.manufacturer",
+                                                    "columnId": "76fc76f2-0ef8-3bfb-f7f5-9e107859e6cf",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "purdue",
+                                                    "columnId": "1150205f-dda5-4303-2b10-5f0272ac78c8",
+                                                    "label": "Purdue level",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "network",
+                                                    "columnId": "4f85bed4-dbb3-d3c4-a2ff-2b768b31e44b",
+                                                    "label": "OT or IT",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "8b823310-d2be-7082-ff26-9e262eca3dd2",
+                "gridData": {
+                    "x": 0,
+                    "y": 18,
+                    "w": 48,
+                    "h": 18,
+                    "i": "8b823310-d2be-7082-ff26-9e262eca3dd2",
+                    "sectionId": "433cbba9-500b-820a-837a-a2f71b5c4be2"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Newest 50 devices",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "e03b8b36-8952-7cec-b0c0-a44d52553dad",
+                                        "width": 225,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "6474e334-14d0-377e-bda1-f35f459d4c17",
+                                        "width": 320,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "0bf9416d-f92b-df88-b6fe-258b659d2133",
+                                        "width": 250,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "7c805930-f1f2-e267-9c83-78d2110916f9",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "3f10426c-daeb-1656-e234-ee3ed6ec553a",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "fb2809fc-1ae4-46a3-f7d0-fa349bd096c2",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "76fc76f2-0ef8-3bfb-f7f5-9e107859e6cf",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "1150205f-dda5-4303-2b10-5f0272ac78c8",
+                                        "width": 110,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "4f85bed4-dbb3-d3c4-a2ff-2b768b31e44b",
+                                        "width": 90,
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    }
+                                ],
+                                "layerId": "c1bc2b38-bced-0cab-c283-3289832a873d",
+                                "layerType": "data",
+                                "paging": {
+                                    "size": 10,
+                                    "enabled": true
+                                }
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.created_at IS NOT NULL\n| SORT dragos.asset.created_at DESC, host.id ASC\n| LIMIT 50\n| EVAL pera = dragos.asset.pera_level\n| EVAL host.name = COALESCE(host.name, \"-\"), host.ip = COALESCE(MV_CONCAT(TO_STRING(host.ip), \", \"), \"-\"), host.mac = COALESCE(MV_CONCAT(host.mac, \", \"), \"-\"), host.type = COALESCE(host.type, \"-\"), zone = COALESCE(dragos.asset.zone.name, \"-\"), device.manufacturer = COALESCE(device.manufacturer, \"-\"), purdue = CASE(pera IS NULL, \"-\", pera == FLOOR(pera), TO_STRING(TO_INTEGER(pera)), TO_STRING(pera)), network = CASE(dragos.asset.is_ot == true, \"OT\", dragos.asset.is_ot == false, \"IT\", \"-\")\n| KEEP dragos.asset.created_at, host.name, host.id, host.ip, host.mac, host.type, zone, device.manufacturer, purdue, network\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "c1bc2b38-bced-0cab-c283-3289832a873d": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE dragos.asset.created_at IS NOT NULL\n| SORT dragos.asset.created_at DESC, host.id ASC\n| LIMIT 50\n| EVAL pera = dragos.asset.pera_level\n| EVAL host.name = COALESCE(host.name, \"-\"), host.ip = COALESCE(MV_CONCAT(TO_STRING(host.ip), \", \"), \"-\"), host.mac = COALESCE(MV_CONCAT(host.mac, \", \"), \"-\"), host.type = COALESCE(host.type, \"-\"), zone = COALESCE(dragos.asset.zone.name, \"-\"), device.manufacturer = COALESCE(device.manufacturer, \"-\"), purdue = CASE(pera IS NULL, \"-\", pera == FLOOR(pera), TO_STRING(TO_INTEGER(pera)), TO_STRING(pera)), network = CASE(dragos.asset.is_ot == true, \"OT\", dragos.asset.is_ot == false, \"IT\", \"-\")\n| KEEP dragos.asset.created_at, host.name, host.id, host.ip, host.mac, host.type, zone, device.manufacturer, purdue, network\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "dragos.asset.created_at",
+                                                    "columnId": "e03b8b36-8952-7cec-b0c0-a44d52553dad",
+                                                    "label": "First seen",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.name",
+                                                    "columnId": "6474e334-14d0-377e-bda1-f35f459d4c17",
+                                                    "label": "Device",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.id",
+                                                    "columnId": "0bf9416d-f92b-df88-b6fe-258b659d2133",
+                                                    "label": "Host ID",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.ip",
+                                                    "columnId": "7c805930-f1f2-e267-9c83-78d2110916f9",
+                                                    "label": "IP addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.mac",
+                                                    "columnId": "3f10426c-daeb-1656-e234-ee3ed6ec553a",
+                                                    "label": "MAC addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.type",
+                                                    "columnId": "fb2809fc-1ae4-46a3-f7d0-fa349bd096c2",
+                                                    "label": "Type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "zone",
+                                                    "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                                    "label": "Zone",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "device.manufacturer",
+                                                    "columnId": "76fc76f2-0ef8-3bfb-f7f5-9e107859e6cf",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "purdue",
+                                                    "columnId": "1150205f-dda5-4303-2b10-5f0272ac78c8",
+                                                    "label": "Purdue level",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "network",
+                                                    "columnId": "4f85bed4-dbb3-d3c4-a2ff-2b768b31e44b",
+                                                    "label": "OT or IT",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "dragos.asset.created_at",
+                                                    "columnId": "e03b8b36-8952-7cec-b0c0-a44d52553dad",
+                                                    "label": "First seen",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.name",
+                                                    "columnId": "6474e334-14d0-377e-bda1-f35f459d4c17",
+                                                    "label": "Device",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.id",
+                                                    "columnId": "0bf9416d-f92b-df88-b6fe-258b659d2133",
+                                                    "label": "Host ID",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.ip",
+                                                    "columnId": "7c805930-f1f2-e267-9c83-78d2110916f9",
+                                                    "label": "IP addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.mac",
+                                                    "columnId": "3f10426c-daeb-1656-e234-ee3ed6ec553a",
+                                                    "label": "MAC addresses",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "host.type",
+                                                    "columnId": "fb2809fc-1ae4-46a3-f7d0-fa349bd096c2",
+                                                    "label": "Type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "zone",
+                                                    "columnId": "314958be-6727-738b-ce40-378823ff29ae",
+                                                    "label": "Zone",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "device.manufacturer",
+                                                    "columnId": "76fc76f2-0ef8-3bfb-f7f5-9e107859e6cf",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "purdue",
+                                                    "columnId": "1150205f-dda5-4303-2b10-5f0272ac78c8",
+                                                    "label": "Purdue level",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "network",
+                                                    "columnId": "4f85bed4-dbb3-d3c4-a2ff-2b768b31e44b",
+                                                    "label": "OT or IT",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "1ce8dd66-5cd8-aca1-a31a-02871480b746",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 18,
+                    "i": "1ce8dd66-5cd8-aca1-a31a-02871480b746",
+                    "sectionId": "67b521af-fcdb-1c71-1475-c070d6937bd8"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Top 20 hardware models and firmware versions",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "d926c7d6-c5a3-da68-6891-f040b228d11f",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "4a28b0fa-4704-9672-9914-6097ac64769d",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "323f09ac-4943-b389-cc05-beb5a994341e",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "36916874-543b-c193-b57a-2cb17c839779",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "9ecbf279-86ec-b40f-5dc5-ec47e032d0e5",
+                                "layerType": "data",
+                                "paging": {
+                                    "size": 10,
+                                    "enabled": true
+                                }
+                            },
+                            "query": {
+                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE device.model.identifier IS NOT NULL OR dragos.asset.hardware.firmware_version IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), last_seen = MAX(dragos.asset.last_seen_at) BY manufacturer = device.manufacturer, model = device.model.identifier, firmware = dragos.asset.hardware.firmware_version\n| EVAL manufacturer = COALESCE(manufacturer, \"-\"), model = COALESCE(model, \"-\"), firmware = COALESCE(firmware, \"-\")\n| SORT devices DESC, manufacturer ASC, model ASC, firmware ASC\n| LIMIT 20\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "9ecbf279-86ec-b40f-5dc5-ec47e032d0e5": {
+                                            "query": {
+                                                "esql": "FROM logs-dragos_latest.asset\n| WHERE data_stream.dataset == \"dragos.asset\" AND labels.is_transform_source == \"false\"\n| WHERE event.kind == \"asset\" AND host.id IS NOT NULL AND @timestamp >= NOW() - 3 days\n| WHERE device.model.identifier IS NOT NULL OR dragos.asset.hardware.firmware_version IS NOT NULL\n| STATS devices = COUNT(*), ot = SUM(CASE(dragos.asset.is_ot == true, 1, 0)), last_seen = MAX(dragos.asset.last_seen_at) BY manufacturer = device.manufacturer, model = device.model.identifier, firmware = dragos.asset.hardware.firmware_version\n| EVAL manufacturer = COALESCE(manufacturer, \"-\"), model = COALESCE(model, \"-\"), firmware = COALESCE(firmware, \"-\")\n| SORT devices DESC, manufacturer ASC, model ASC, firmware ASC\n| LIMIT 20\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "manufacturer",
+                                                    "columnId": "d926c7d6-c5a3-da68-6891-f040b228d11f",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "model",
+                                                    "columnId": "4a28b0fa-4704-9672-9914-6097ac64769d",
+                                                    "label": "Model",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "firmware",
+                                                    "columnId": "323f09ac-4943-b389-cc05-beb5a994341e",
+                                                    "label": "Firmware version",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "last_seen",
+                                                    "columnId": "36916874-543b-c193-b57a-2cb17c839779",
+                                                    "label": "Last seen",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "manufacturer",
+                                                    "columnId": "d926c7d6-c5a3-da68-6891-f040b228d11f",
+                                                    "label": "Manufacturer",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "model",
+                                                    "columnId": "4a28b0fa-4704-9672-9914-6097ac64769d",
+                                                    "label": "Model",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "firmware",
+                                                    "columnId": "323f09ac-4943-b389-cc05-beb5a994341e",
+                                                    "label": "Firmware version",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "last_seen",
+                                                    "columnId": "36916874-543b-c193-b57a-2cb17c839779",
+                                                    "label": "Last seen",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "devices",
+                                                    "columnId": "d41bc873-85c6-e1c4-0266-12937581a3fd",
+                                                    "label": "Devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ot",
+                                                    "columnId": "86188e11-5d21-b6db-a66c-81d2eb047036",
+                                                    "label": "OT devices",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            }
+        ],
+        "sections": [
+            {
+                "title": "Purdue levels and zones",
+                "gridData": {
+                    "y": 10,
+                    "i": "351e3f5d-e327-7314-8013-85658f17d7be"
+                }
+            },
+            {
+                "title": "Device classes and vendors",
+                "gridData": {
+                    "y": 11,
+                    "i": "753ff3ac-a0f7-641b-57e8-ccbc40366faf"
+                }
+            },
+            {
+                "title": "New and silent devices",
+                "gridData": {
+                    "y": 12,
+                    "i": "433cbba9-500b-820a-837a-a2f71b5c4be2"
+                }
+            },
+            {
+                "title": "Hardware and firmware",
+                "gridData": {
+                    "y": 13,
+                    "i": "67b521af-fcdb-1c71-1475-c070d6937bd8"
+                }
+            }
+        ],
+        "optionsJSON": {
+            "useMargins": true,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "hidePanelTitles": false
+        },
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "filter": [
+                    {
+                        "$state": {
+                            "store": "appState"
+                        },
+                        "meta": {
+                            "disabled": false,
+                            "negate": false,
+                            "alias": null,
+                            "type": "phrase",
+                            "key": "data_stream.dataset",
+                            "field": "data_stream.dataset",
+                            "params": {
+                                "query": "dragos.asset"
+                            }
+                        },
+                        "query": {
+                            "match_phrase": {
+                                "data_stream.dataset": "dragos.asset"
+                            }
+                        }
+                    },
+                    {
+                        "$state": {
+                            "store": "appState"
+                        },
+                        "meta": {
+                            "disabled": false,
+                            "negate": false,
+                            "alias": null,
+                            "type": "phrase",
+                            "key": "labels.is_transform_source",
+                            "field": "labels.is_transform_source",
+                            "params": {
+                                "query": "false"
+                            }
+                        },
+                        "query": {
+                            "match_phrase": {
+                                "labels.is_transform_source": "false"
+                            }
+                        }
+                    },
+                    {
+                        "$state": {
+                            "store": "appState"
+                        },
+                        "meta": {
+                            "disabled": false,
+                            "negate": false,
+                            "alias": null,
+                            "type": "range",
+                            "key": "@timestamp",
+                            "field": "@timestamp",
+                            "params": {
+                                "gte": "now-3d"
+                            }
+                        },
+                        "query": {
+                            "range": {
+                                "@timestamp": {
+                                    "gte": "now-3d"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "query": {
+                    "query": "",
+                    "language": "kuery"
+                }
+            }
+        },
+        "timeRestore": true,
+        "timeFrom": "now-3d",
+        "timeTo": "now",
+        "version": 1,
+        "controlGroupInput": {
+            "chainingSystem": "HIERARCHICAL",
+            "controlStyle": "oneLine",
+            "ignoreParentSettingsJSON": {
+                "ignoreFilters": false,
+                "ignoreQuery": false,
+                "ignoreTimerange": false,
+                "ignoreValidations": false
+            },
+            "panelsJSON": {
+                "9f4b049b-a153-94bb-0830-6865f082d894": {
+                    "grow": false,
+                    "order": 0,
+                    "width": "small",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "9f4b049b-a153-94bb-0830-6865f082d894",
+                        "dataViewId": "logs-*",
+                        "fieldName": "dragos.asset.sitestore",
+                        "title": "SiteStore",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "c9f0ffcf-08af-079d-9209-9e1637e8b989": {
+                    "grow": false,
+                    "order": 1,
+                    "width": "small",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "c9f0ffcf-08af-079d-9209-9e1637e8b989",
+                        "dataViewId": "logs-*",
+                        "fieldName": "dragos.asset.zone.name",
+                        "title": "Zone",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "29c71eb6-1444-440b-7d09-a5800a766b73": {
+                    "grow": false,
+                    "order": 2,
+                    "width": "small",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "29c71eb6-1444-440b-7d09-a5800a766b73",
+                        "dataViewId": "logs-*",
+                        "fieldName": "dragos.asset.pera_level",
+                        "title": "Purdue level",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "6477603c-5ce2-e8d0-476f-d346202bfd77": {
+                    "grow": false,
+                    "order": 3,
+                    "width": "small",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "6477603c-5ce2-e8d0-476f-d346202bfd77",
+                        "dataViewId": "logs-*",
+                        "fieldName": "dragos.asset.is_ot",
+                        "title": "OT device",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "3eb76e83-0e40-6e65-6f96-4b243c406757": {
+                    "grow": false,
+                    "order": 4,
+                    "width": "small",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "3eb76e83-0e40-6e65-6f96-4b243c406757",
+                        "dataViewId": "logs-*",
+                        "fieldName": "dragos.asset.class",
+                        "title": "Device class",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                }
+            },
+            "showApplySelections": false
+        }
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2023-10-01T00:00:00Z",
+    "created_by": "admin",
+    "id": "dragos-asset-inventory",
+    "managed": false,
+    "references": [
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_9f4b049b-a153-94bb-0830-6865f082d894:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_c9f0ffcf-08af-079d-9209-9e1637e8b989:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_29c71eb6-1444-440b-7d09-a5800a766b73:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_6477603c-5ce2-e8d0-476f-d346202bfd77:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_3eb76e83-0e40-6e65-6f96-4b243c406757:optionsListDataView"
+        }
+    ],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.2.0",
+    "updated_at": "2023-10-01T00:00:00Z",
+    "updated_by": "admin",
+    "version": "1"
+}
